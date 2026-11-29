@@ -847,12 +847,30 @@
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const author = $("memory-author").value.trim() || "शुभचिन्तक";
+      const authorInput = $("memory-author");
+      const errorEl = $("memory-error");
+      const author = authorInput.value.trim();
       const caption = $("memory-caption").value.trim();
       const memoryWith = document.querySelector('input[name="memoryWith"]:checked')?.value || "दुवैजनासँग";
 
+      if (errorEl) errorEl.classList.add("hidden");
+      authorInput.classList.remove("border-crimson", "ring-1", "ring-crimson");
+
+      if (!author) {
+        if (errorEl) {
+          errorEl.textContent = "कृपया पहिले तपाईंको शुभ नाम लेख्नुहोस्! (Name is mandatory)";
+          errorEl.classList.remove("hidden");
+        }
+        authorInput.classList.add("border-crimson", "ring-1", "ring-crimson");
+        authorInput.focus();
+        return;
+      }
+
       if (!pendingImageDataUrl && !caption) {
-        fileLabel.textContent = "कृपया फोटो वा शुभकामना सन्देश लेख्नुहोस्!";
+        if (errorEl) {
+          errorEl.textContent = "कृपया फोटो वा शुभकामना सन्देश लेख्नुहोस्!";
+          errorEl.classList.remove("hidden");
+        }
         $("memory-caption").focus();
         return;
       }
