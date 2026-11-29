@@ -153,7 +153,7 @@ window.WEDDING_CONFIG = {
       "दुलाहा वा दुलहीसँगका रमाइला पुराना तस्बिरहरू अहिले नै अपलोड गरी सम्झना भित्तामा सजाउनुहोस्!",
     // Deploy google-apps-script.gs as a Web App and paste its URL below to save
     // all guest photos directly to your Google Drive folder and share them live:
-    uploadWebhookUrl: "",
+    uploadWebhookUrl: "https://script.google.com/macros/s/AKfycbxOZj4Kv3rDnb_bTbMPi2iHCA4QyZDualhohBcSLh_viYhf-X1Dw-SyjFVVVICdRL-j/exec",
   },
 
   // 9. Cultural Trivia / Icebreaker (3 Questions in Nepali)
