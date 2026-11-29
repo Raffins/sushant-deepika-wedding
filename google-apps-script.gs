@@ -47,27 +47,31 @@ function doPost(e) {
   try {
     var payload = JSON.parse((e.postData && e.postData.contents) || "{}");
     var dataUrl = payload.image || "";
-    var match = dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
-    if (!match) {
-      return ContentService
-        .createTextOutput(JSON.stringify({ ok: false, error: "Invalid image payload" }))
-        .setMimeType(ContentService.MimeType.JSON);
+    var fileId = "";
+    var imageUrl = "";
+
+    if (dataUrl) {
+      var match = dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+      if (!match) {
+        return ContentService
+          .createTextOutput(JSON.stringify({ ok: false, error: "Invalid image payload" }))
+          .setMimeType(ContentService.MimeType.JSON);
+      }
+
+      var mimeType = match[1];
+      var bytes = Utilities.base64Decode(match[2]);
+      var ext = mimeType.indexOf("png") !== -1 ? "png" : "jpg";
+      var safeAuthor = (payload.author || "Guest").replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 24);
+      var fileName = "Memory_" + safeAuthor + "_" + (payload.id || Date.now()) + "." + ext;
+
+      var folder = getOrCreateFolder_();
+      var blob = Utilities.newBlob(bytes, mimeType, fileName);
+      var file = folder.createFile(blob);
+
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      fileId = file.getId();
+      imageUrl = "https://drive.google.com/thumbnail?id=" + fileId + "&sz=w1000";
     }
-
-    var mimeType = match[1];
-    var bytes = Utilities.base64Decode(match[2]);
-    var ext = mimeType.indexOf("png") !== -1 ? "png" : "jpg";
-    var safeAuthor = (payload.author || "Guest").replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 24);
-    var fileName = "Memory_" + safeAuthor + "_" + (payload.id || Date.now()) + "." + ext;
-
-    var folder = getOrCreateFolder_();
-    var blob = Utilities.newBlob(bytes, mimeType, fileName);
-    var file = folder.createFile(blob);
-
-    // Make image viewable by invitation visitors
-    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-    var fileId = file.getId();
-    var imageUrl = "https://drive.google.com/thumbnail?id=" + fileId + "&sz=w1000";
 
     var sheet = getMemoriesSheet_();
     sheet.appendRow([
@@ -101,17 +105,17 @@ function doGet() {
     var rows = sheet.getDataRange().getValues();
     var memories = [];
 
-    // Skip header row; return newest first (up to 30 items)
+    // Skip header row; return newest first (both photos and blessing notes)
     for (var i = rows.length - 1; i >= 1 && memories.length < 30; i--) {
       var r = rows[i];
-      if (!r[6]) continue;
+      if (!r[4] && !r[6]) continue;
       memories.push({
         createdAt: r[0],
         id: r[1],
         author: r[2],
         memoryWith: r[3],
-        caption: r[4],
-        image: r[6]
+        caption: r[4] || "",
+        image: r[6] || ""
       });
     }
 

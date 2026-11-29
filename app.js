@@ -742,34 +742,54 @@
 
     function renderGallery() {
       const memories = getMergedMemories();
-      countEl.textContent = `${toNepaliDigits(memories.length)} तस्बिर`;
+      countEl.textContent = `${toNepaliDigits(memories.length)} सम्झना`;
 
       if (memories.length === 0) {
         gallery.innerHTML = `
-          <div class="font-devanagari col-span-2 rounded-xl border border-dashed border-gold/45 bg-ivoryLight/80 py-5 text-center text-[11px] text-charcoal/70">
-            ${cfg.couple.groomFirstName} वा ${cfg.couple.brideFirstName} सँगको पहिलो सम्झना फोटो यहाँ राख्नुहोस्!
+          <div class="font-devanagari col-span-2 rounded-xl border border-dashed border-gold/45 bg-ivoryLight/80 py-4 text-center text-[11px] text-charcoal/70">
+            ${cfg.couple.groomFirstName} र ${cfg.couple.brideFirstName} का लागि पहिलो सम्झना फोटो वा शुभकामना सन्देश यहाँ राख्नुहोस्!
           </div>`;
         return;
       }
 
       gallery.innerHTML = memories
-        .map(
-          (m, idx) => `
-        <div class="polaroid-card group relative overflow-hidden rounded-xl border border-gold/65 bg-ivoryLight p-1.5 shadow-md">
-          <div data-open-id="${m.id}" class="relative h-24 w-full cursor-pointer overflow-hidden rounded-lg bg-ivory">
-            <img src="${m.image}" alt="${escapeHTML(m.caption)}" class="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
-            <span class="font-devanagari absolute left-1 top-1 rounded-full bg-crimson/90 px-2 py-0.5 text-[8.5px] font-bold text-ivoryLight">${escapeHTML(m.memoryWith)}</span>
-            ${m.isCloud ? "" : `<button
-              type="button"
-              data-del-id="${m.id}"
-              title="हटाउनुहोस्"
-              class="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/65 text-[10px] text-white opacity-85 hover:bg-crimson"
-            >×</button>`}
-          </div>
-          <p class="font-devanagari mt-1 truncate text-[10px] font-bold text-charcoal">${escapeHTML(m.caption)}</p>
-          <p class="font-devanagari truncate text-[9px] font-medium text-gold">${escapeHTML(m.author)}</p>
-        </div>`
-        )
+        .map((m) => {
+          const delBtn = m.isCloud
+            ? ""
+            : `<button
+                type="button"
+                data-del-id="${m.id}"
+                title="हटाउनुहोस्"
+                class="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/65 text-[10px] text-white opacity-85 hover:bg-crimson"
+              >×</button>`;
+
+          if (m.image) {
+            return `
+            <div class="polaroid-card group relative overflow-hidden rounded-xl border border-gold/65 bg-ivoryLight p-1.5 shadow-md">
+              <div data-open-id="${m.id}" class="relative h-24 w-full cursor-pointer overflow-hidden rounded-lg bg-ivory">
+                <img src="${m.image}" alt="${escapeHTML(m.caption || m.author)}" class="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+                <span class="font-devanagari absolute left-1 top-1 rounded-full bg-crimson/90 px-2 py-0.5 text-[8.5px] font-bold text-ivoryLight">${escapeHTML(m.memoryWith)}</span>
+                ${delBtn}
+              </div>
+              ${m.caption ? `<p class="font-devanagari mt-1 truncate text-[10px] font-bold text-charcoal">${escapeHTML(m.caption)}</p>` : ""}
+              <p class="font-devanagari truncate text-[9px] font-medium text-gold">${escapeHTML(m.author)}</p>
+            </div>`;
+          }
+
+          // Message / Blessing Note Card (when uploaded without photo)
+          return `
+          <div data-open-id="${m.id}" class="polaroid-card relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-xl border border-gold/75 bg-gradient-to-b from-ivoryLight to-ivory p-2.5 shadow-md">
+            <div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-devanagari rounded-full bg-crimson/90 px-2 py-0.5 text-[8.5px] font-bold text-ivoryLight">${escapeHTML(m.memoryWith)}</span>
+                <span class="font-display text-lg leading-none text-gold">“</span>
+              </div>
+              <p class="font-devanagari mt-1.5 line-clamp-3 text-[10.5px] leading-snug text-charcoal">${escapeHTML(m.caption)}</p>
+            </div>
+            <p class="font-devanagari mt-1.5 truncate border-t border-gold/25 pt-1 text-[9px] font-semibold text-crimson">— ${escapeHTML(m.author)}</p>
+            ${delBtn}
+          </div>`;
+        })
         .join("");
 
       gallery.querySelectorAll("[data-open-id]").forEach((card) => {
@@ -777,9 +797,16 @@
           if (ev.target.closest("[data-del-id]")) return;
           const item = getMergedMemories().find((m) => String(m.id) === String(card.dataset.openId));
           if (!item) return;
-          $("lightbox-img").src = item.image;
+          const lbImg = $("lightbox-img");
+          if (item.image) {
+            lbImg.src = item.image;
+            lbImg.classList.remove("hidden");
+          } else {
+            lbImg.src = "";
+            lbImg.classList.add("hidden");
+          }
           $("lightbox-tag").textContent = item.memoryWith;
-          $("lightbox-caption").textContent = item.caption;
+          $("lightbox-caption").textContent = item.caption || "";
           $("lightbox-author").textContent = `— ${item.author}`;
           $("memory-lightbox").classList.remove("hidden");
         });
@@ -820,26 +847,27 @@
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!pendingImageDataUrl) {
-        fileLabel.textContent = "कृपया पहिले फोटो छान्नुहोस्!";
+      const author = $("memory-author").value.trim() || "शुभचिन्तक";
+      const caption = $("memory-caption").value.trim();
+      const memoryWith = document.querySelector('input[name="memoryWith"]:checked')?.value || "दुवैजनासँग";
+
+      if (!pendingImageDataUrl && !caption) {
+        fileLabel.textContent = "कृपया फोटो वा शुभकामना सन्देश लेख्नुहोस्!";
+        $("memory-caption").focus();
         return;
       }
-
-      const author = $("memory-author").value.trim() || "शुभचिन्तक";
-      const caption = $("memory-caption").value.trim() || "अविस्मरणीय पल!";
-      const memoryWith = document.querySelector('input[name="memoryWith"]:checked')?.value || "दुवैजनासँग";
 
       const entry = {
         id: Date.now(),
         author,
         caption,
         memoryWith,
-        image: pendingImageDataUrl,
+        image: pendingImageDataUrl || "",
         createdAt: new Date().toISOString(),
       };
 
       submitBtn.disabled = true;
-      submitBtn.textContent = "राखिँदैछ...";
+      submitBtn.textContent = "पठाउँदैछ...";
 
       let uploadedToDrive = false;
       if (hasCloudSync) {
@@ -851,8 +879,8 @@
           });
           if (res.ok) {
             const result = await res.json();
-            if (result && result.ok && result.imageUrl) {
-              entry.image = result.imageUrl;
+            if (result && result.ok) {
+              if (result.imageUrl) entry.image = result.imageUrl;
               entry.isCloud = true;
               cloudMemories.unshift(entry);
               uploadedToDrive = true;
@@ -874,10 +902,10 @@
       thumb.classList.add("hidden");
       thumb.src = "";
       fileLabel.textContent = uploadedToDrive
-        ? "Google Drive मा सुरक्षित भयो ✓"
-        : "तस्बिर अपलोड गर्न यहाँ थिच्नुहोस्";
+        ? "सुरक्षित रूपमा साझा भयो ✓"
+        : "फोटो राख्नुहोस् (ऐच्छिक • Optional Photo)";
       submitBtn.disabled = false;
-      submitBtn.textContent = "सम्झना थप्नुहोस् • Pin Memory";
+      submitBtn.textContent = "सम्झना / सन्देश पठाउनुहोस् • Share";
 
       renderGallery();
       launchConfetti();
