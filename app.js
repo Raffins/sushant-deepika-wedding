@@ -1308,20 +1308,55 @@
       drawDateCard(leftX, "#8B0000", "#8B0000", "पहिलो दिन • शुभ विवाह", w.bikramSambat, w.gregorianDate, w.dayOfWeek, `लग्न: ${w.time}`, false);
       drawDateCard(rightX, "#C59B27", "rgba(197, 155, 39, 0.22)", "दोस्रो दिन • विवाह भोज", f.bikramSambat, f.gregorianDate, f.dayOfWeek, f.time, true);
 
-      // 9. Venue & Family Crest Footer
-      drawHairlineDivider(W / 2, 1268, 300);
+      // 9. Stylish Sanskrit Wedding Blessing Quote & Family Crest Footer
+      drawHairlineDivider(W / 2, 1250, 290);
+      ctx.save();
+      ctx.fillStyle = "#C59B27";
+      ctx.translate(W / 2, 1250);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillRect(-5, -5, 10, 10);
+      ctx.restore();
 
-      ctx.fillStyle = "#2B1818";
-      ctx.font = "400 32px 'Yatra One', 'Noto Serif Devanagari', serif";
-      ctx.fillText(`${cfg.venue.name} • ${cfg.venue.address}`, W / 2, 1316);
+      // Ornate Sanskrit Blessing Cartouche
+      const qX = 148;
+      const qY = 1268;
+      const qW = W - 296;
+      const qH = 82;
+      ctx.save();
+      ctx.fillStyle = "rgba(197, 155, 39, 0.085)";
+      ctx.strokeStyle = "rgba(197, 155, 39, 0.78)";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(qX, qY, qW, qH, 16);
+      ctx.fill();
+      ctx.stroke();
+
+      // Side diamond accents on the quote frame
+      ctx.fillStyle = "#8B0000";
+      [qX, qX + qW].forEach((dx) => {
+        ctx.save();
+        ctx.translate(dx, qY + qH / 2);
+        ctx.rotate(Math.PI / 4);
+        ctx.fillRect(-4.5, -4.5, 9, 9);
+        ctx.restore();
+      });
+      ctx.restore();
 
       ctx.fillStyle = "#8B0000";
-      ctx.font = "600 24px 'Noto Serif Devanagari', serif";
-      ctx.fillText("तपाईंको गरिमामय उपस्थितिको हार्दिक अपेक्षा गर्दछौं", W / 2, 1364);
+      ctx.font = "700 27px 'Laila', 'Noto Serif Devanagari', serif";
+      ctx.fillText("॥ मङ्गलं भवतु • सखा सप्तपदा भव ॥", W / 2, qY + 38);
 
       ctx.fillStyle = "#7A5C24";
-      ctx.font = "600 22px 'Noto Serif Devanagari', sans-serif";
-      ctx.fillText(cfg.downloadCard.footerNote, W / 2, 1408);
+      ctx.font = "italic 400 18px 'Playfair Display', Georgia, serif";
+      ctx.fillText("“Seven sacred steps together for a lifetime of friendship, strength & grace”", W / 2, qY + 67);
+
+      ctx.fillStyle = "#2B1818";
+      ctx.font = "600 21px 'Noto Serif Devanagari', serif";
+      ctx.fillText("तपाईंको गरिमामय उपस्थितिको हार्दिक अपेक्षा गर्दछौं", W / 2, 1384);
+
+      ctx.fillStyle = "#7A5C24";
+      ctx.font = "600 19px 'Noto Serif Devanagari', sans-serif";
+      ctx.fillText(cfg.downloadCard.footerNote, W / 2, 1418);
     }
 
     input.addEventListener("input", () => drawCard(input.value));
