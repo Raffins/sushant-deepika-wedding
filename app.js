@@ -152,6 +152,7 @@
   // --------------------------------------------------------------------------
   const AudioEngine = {
     isPlaying: false,
+    wasPlayingBeforeHide: false,
     mode: "none",
     ctx: null,
     synthTimer: null,
@@ -283,11 +284,24 @@
     },
 
     toggle() {
+      this.wasPlayingBeforeHide = false;
       if (this.isPlaying) {
         this.stop();
       } else {
         this.start();
       }
+    },
+
+    pauseForBackground() {
+      if (!this.isPlaying) return;
+      this.wasPlayingBeforeHide = true;
+      this.stop();
+    },
+
+    resumeFromBackground() {
+      if (!this.wasPlayingBeforeHide || this.isPlaying) return;
+      this.wasPlayingBeforeHide = false;
+      this.start();
     },
 
     updateUI() {
@@ -357,6 +371,24 @@
     });
 
     audioBtn.addEventListener("click", () => AudioEngine.toggle());
+
+    // Automatically pause music when browser is minimized, tab switched, or closed
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        AudioEngine.pauseForBackground();
+      } else {
+        AudioEngine.resumeFromBackground();
+      }
+    });
+
+    window.addEventListener("pagehide", () => AudioEngine.stop());
+    window.addEventListener("beforeunload", () => AudioEngine.stop());
+    window.addEventListener("blur", () => {
+      // On Windows/macOS taskbar minimize or app switch, pause cleanly if hidden
+      if (document.hidden) {
+        AudioEngine.pauseForBackground();
+      }
+    });
   }
 
   // --------------------------------------------------------------------------
