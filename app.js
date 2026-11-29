@@ -1294,6 +1294,33 @@
 
     input.addEventListener("input", () => drawCard(input.value));
 
+    const cardModal = $("card-save-modal");
+    const cardModalImg = $("card-modal-img");
+    const cardModalClose = $("card-modal-close");
+    const cardModalShare = $("card-modal-share");
+    const cardModalDl = $("card-modal-dl");
+    let currentBlobUrl = "";
+    let currentFile = null;
+
+    if (cardModalClose) {
+      cardModalClose.addEventListener("click", () => cardModal.classList.add("hidden"));
+      cardModal.addEventListener("click", (ev) => {
+        if (ev.target.id === "card-save-modal") cardModal.classList.add("hidden");
+      });
+    }
+
+    if (cardModalShare) {
+      cardModalShare.addEventListener("click", async () => {
+        if (!currentFile || !navigator.share) return;
+        try {
+          await navigator.share({
+            files: [currentFile],
+            title: `${cfg.couple.groomFirstNameEn} & ${cfg.couple.brideFirstNameEn} Wedding Invitation`,
+          });
+        } catch (_) {}
+      });
+    }
+
     downloadBtn.addEventListener("click", () => {
       const rawName = input.value.trim();
       if (!rawName) {
@@ -1304,21 +1331,61 @@
       }
 
       drawCard(rawName);
-      try {
-        const dataUrl = canvas.toDataURL("image/jpeg", 0.95);
-        const slug = rawName.trim().replace(/\s+/g, "-").replace(/[\\/:*?"<>|]/g, "") || "Guest";
-        const a = document.createElement("a");
-        a.href = dataUrl;
-        a.download = `${cfg.downloadCard.filePrefix}-${slug}.jpg`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
+      const slug = rawName.trim().replace(/\s+/g, "-").replace(/[\\/:*?"<>|]/g, "") || "Guest";
+      const fileName = `${cfg.downloadCard.filePrefix}-${slug}.jpg`;
 
-        statusEl.textContent = `"${rawName}" को नामसहित निमन्त्रणा डाउनलोड भयो!`;
-        statusEl.classList.remove("hidden");
-        launchConfetti();
+      try {
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) {
+              statusEl.textContent = "कार्ड तयार गर्न सकिएन — कृपया पुनः प्रयास गर्नुहोस्।";
+              statusEl.classList.remove("hidden");
+              return;
+            }
+
+            if (currentBlobUrl) {
+              URL.revokeObjectURL(currentBlobUrl);
+            }
+            currentBlobUrl = URL.createObjectURL(blob);
+            currentFile = new File([blob], fileName, { type: "image/jpeg" });
+
+            // Populate in-page iOS/Android friendly preview modal
+            cardModalImg.src = currentBlobUrl;
+            cardModalDl.href = currentBlobUrl;
+            cardModalDl.download = fileName;
+
+            const canNativeShare =
+              typeof navigator.canShare === "function" &&
+              navigator.canShare({ files: [currentFile] });
+            if (canNativeShare) {
+              cardModalShare.classList.remove("hidden");
+            } else {
+              cardModalShare.classList.add("hidden");
+            }
+
+            cardModal.classList.remove("hidden");
+
+            // Auto-trigger Blob download on non-iOS browsers without opening broken data: tabs
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+              (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+            if (!isIOS) {
+              const a = document.createElement("a");
+              a.href = currentBlobUrl;
+              a.download = fileName;
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+            }
+
+            statusEl.textContent = `"${rawName}" को नामसहित निमन्त्रणा कार्ड तयार भयो!`;
+            statusEl.classList.remove("hidden");
+            launchConfetti();
+          },
+          "image/jpeg",
+          0.95
+        );
       } catch (err) {
-        statusEl.textContent = "JPEG डाउनलोडको लागि http://localhost:8000 बाट खोल्नुहोस्।";
+        statusEl.textContent = "JPEG डाउनलोडको लागि http://localhost:8000 वा HTTPS बाट खोल्नुहोस्।";
         statusEl.classList.remove("hidden");
       }
     });
