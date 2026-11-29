@@ -21,11 +21,12 @@
  */
 
 var DRIVE_FOLDER_NAME = "Sushant-Deepika-Wedding-Memories";
-var DRIVE_FOLDER_ID = "https://drive.google.com/drive/folders/1ulO5U_CmOK-8lRzmvNGFuKWso-n2UxVJ"; // Optional: paste an existing Google Drive Folder ID here
+var DRIVE_FOLDER_ID = "1ulO5U_CmOK-8lRzmvNGFuKWso-n2UxVJ";
 
 function getOrCreateFolder_() {
   if (DRIVE_FOLDER_ID) {
-    return DriveApp.getFolderById(DRIVE_FOLDER_ID);
+    var cleanId = DRIVE_FOLDER_ID.replace(/^.*\/folders\//, "").split(/[?#]/)[0].trim();
+    return DriveApp.getFolderById(cleanId);
   }
   var folders = DriveApp.getFoldersByName(DRIVE_FOLDER_NAME);
   if (folders.hasNext()) {
