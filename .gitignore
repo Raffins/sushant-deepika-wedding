@@ -1,0 +1,9 @@
+# Exclude raw inspiration/reference images & local OS files from public GitHub Pages repo
+inspirations/
+assets/Bride.jpeg
+assets/Groom.jpeg
+assets/door-left.jpg
+assets/door-right.jpg
+hindu_newari_digital_wedding_invitation_blueprint.md
+.DS_Store
+Thumbs.db

@@ -1,0 +1,21 @@
+
+python -m http.server 8000
+
+
+
+2. Google Drive Photo Saving Setup (google-apps-script.gs & app.js)
+
+Rewrote google-apps-script.gs and updated initMemoryWall() in app.js so uploaded photos save directly into your Google Drive folder Sushant-Deepika-Wedding-Memories and display live for every visitor.
+
+2-Minute Setup to Activate Google Drive Storage:
+
+Open Google Sheets
+ and rename the bottom tab to Memories.
+Go to Extensions → Apps Script, replace any starter code with the contents of google-apps-script.gs, and save.
+Click Deploy → New deployment → Web app:
+Execute as: Me
+Who has access: Anyone
+Authorize Google Drive & Sheets permissions when prompted.
+Copy the generated Web App URL (https://script.google.com/macros/s/.../exec) and paste it into memoryWall.uploadWebhookUrl in config.js.
+
+(Until you paste that URL, uploads continue working locally in the browser as a fallback.)
