@@ -64,12 +64,23 @@
     $("fday-time-label").textContent = f.timeLabel;
     $("fday-time").textContent = f.time;
 
-    // Venue
+    // First Map: Marriage Location (2 Magh — Home, Balambu)
+    $("venue-day-badge").textContent = cfg.venue.badge;
     $("venue-name").textContent = cfg.venue.name;
     $("venue-sub").textContent = cfg.venue.subVenue;
     $("venue-address").textContent = cfg.venue.address;
     $("venue-landmarks").textContent = cfg.venue.landmarks;
     $("venue-maps-link").href = cfg.venue.googleMapsUrl;
+
+    // Second Map: Feast / Party Location (3 Magh — Party Palace)
+    if (cfg.feastVenue) {
+      $("feast-venue-day-badge").textContent = cfg.feastVenue.badge;
+      $("feast-venue-name").textContent = cfg.feastVenue.name;
+      $("feast-venue-sub").textContent = cfg.feastVenue.subVenue;
+      $("feast-venue-address").textContent = cfg.feastVenue.address;
+      $("feast-venue-landmarks").textContent = cfg.feastVenue.landmarks;
+      $("feast-venue-maps-link").href = cfg.feastVenue.googleMapsUrl;
+    }
 
     // Countdown Quote
     $("quote-sanskrit").textContent = cfg.countdown.sanskritQuote;
@@ -104,32 +115,6 @@
         </div>`;
         })
         .join("");
-
-    // Feast Highlights (Banquet Menu Scroll Style)
-    const feastEl = $("feast-cards");
-    feastEl.innerHTML = cfg.feast
-      .map(
-        (course, idx) => `
-      <div class="relative overflow-hidden rounded-xl border border-gold/60 bg-ivoryLight/95 p-3 shadow-sm">
-        <span class="font-newari-title pointer-events-none absolute right-3 top-1 text-3xl text-gold/15">०${toNepaliDigits(idx + 1)}</span>
-        <div class="flex items-center justify-between gap-2 border-b border-dotted border-gold/45 pb-1.5">
-          <div>
-            <h3 class="font-newari-title text-base text-crimson">${course.category}</h3>
-            <p class="text-[9px] font-semibold uppercase tracking-wider text-charcoal/60">${course.nepali}</p>
-          </div>
-          <span class="font-devanagari rounded-full border border-gold/50 bg-gold/10 px-2.5 py-0.5 text-[9.5px] font-bold text-crimson">${course.badge}</span>
-        </div>
-        <ul class="mt-1.5 space-y-1">
-          ${course.items
-            .map(
-              (dish) =>
-                `<li class="font-devanagari flex items-start gap-2 text-[10.5px] leading-snug text-charcoal/90"><span class="mt-1 text-[8px] text-crimson">◆</span><span>${dish}</span></li>`
-            )
-            .join("")}
-        </ul>
-      </div>`
-      )
-      .join("");
 
     // Memory Wall copy
     $("memory-heading").textContent = `${cfg.memoryWall.heading} • फोटो थप्नुहोस्`;
@@ -429,6 +414,9 @@
             entry.target.querySelectorAll(".reveal-up").forEach((el) => {
               el.classList.add("is-visible");
             });
+            if (idx === 2 || idx === 5) {
+              mountedMaps.forEach((m) => setTimeout(() => m.invalidateSize(), 120));
+            }
           }
         });
       },
@@ -439,22 +427,25 @@
   }
 
   // --------------------------------------------------------------------------
-  // 5. VENUE MAP (LEAFLET + GRACEFUL OFFLINE SVG FALLBACK)
+  // 5. VENUE MAPS (MARRIAGE HOME & FEAST PARTY PALACE + OFFLINE SVG FALLBACK)
   // --------------------------------------------------------------------------
-  function initVenueMap() {
-    const mapEl = $("venue-map");
-    const fallbackEl = $("venue-map-fallback");
-    const { lat, lng } = cfg.venue.coordinates;
+  const mountedMaps = [];
+
+  function mountVenueMap(mapId, fallbackId, venueObj) {
+    const mapEl = $(mapId);
+    const fallbackEl = $(fallbackId);
+    if (!mapEl || !venueObj || !venueObj.coordinates) return;
+    const { lat, lng } = venueObj.coordinates;
 
     if (typeof window.L === "undefined") {
-      fallbackEl.classList.remove("hidden");
+      if (fallbackEl) fallbackEl.classList.remove("hidden");
       return;
     }
 
     try {
       const map = window.L.map(mapEl, {
         center: [lat, lng],
-        zoom: 14,
+        zoom: 15,
         zoomControl: false,
         attributionControl: false,
       });
@@ -467,12 +458,15 @@
       let tileErrorCount = 0;
       tiles.on("tileerror", () => {
         tileErrorCount += 1;
-        if (tileErrorCount >= 2) {
+        if (tileErrorCount >= 2 && fallbackEl) {
           fallbackEl.classList.remove("hidden");
         }
       });
 
       tiles.addTo(map);
+
+      const goldGradId = `pinGold-${mapId}`;
+      const crimsonGradId = `pinCrimson-${mapId}`;
 
       const sdLogoPin = window.L.divIcon({
         className: "",
@@ -481,21 +475,19 @@
             <span class="map-pin-beacon"></span>
             <svg viewBox="0 0 52 62" width="52" height="62" fill="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
-                <linearGradient id="pinGold" x1="6" y1="4" x2="46" y2="52" gradientUnits="userSpaceOnUse">
+                <linearGradient id="${goldGradId}" x1="6" y1="4" x2="46" y2="52" gradientUnits="userSpaceOnUse">
                   <stop offset="0%" stop-color="#FFF0B5" />
                   <stop offset="50%" stop-color="#D4AF37" />
                   <stop offset="100%" stop-color="#8A6312" />
                 </linearGradient>
-                <linearGradient id="pinCrimson" x1="12" y1="4" x2="40" y2="56" gradientUnits="userSpaceOnUse">
+                <linearGradient id="${crimsonGradId}" x1="12" y1="4" x2="40" y2="56" gradientUnits="userSpaceOnUse">
                   <stop offset="0%" stop-color="#A61717" />
                   <stop offset="55%" stop-color="#8B0000" />
                   <stop offset="100%" stop-color="#520000" />
                 </linearGradient>
               </defs>
-              <!-- Luxury Sculpted Crimson & Gold Teardrop Pin -->
-              <path d="M26 2 C13 2 3 12 3 24.5 C3 38.5 26 59 26 59 C26 59 49 38.5 49 24.5 C49 12 39 2 26 2 Z" fill="url(#pinCrimson)" stroke="url(#pinGold)" stroke-width="2.4" />
-              <!-- Ivory Pearl Enamel Medallion -->
-              <circle cx="26" cy="24" r="18" fill="#FFFDF8" stroke="url(#pinGold)" stroke-width="1.6" />
+              <path d="M26 2 C13 2 3 12 3 24.5 C3 38.5 26 59 26 59 C26 59 49 38.5 49 24.5 C49 12 39 2 26 2 Z" fill="url(#${crimsonGradId})" stroke="url(#${goldGradId})" stroke-width="2.4" />
+              <circle cx="26" cy="24" r="18" fill="#FFFDF8" stroke="url(#${goldGradId})" stroke-width="1.6" />
               <circle cx="26" cy="24" r="16.2" fill="none" stroke="rgba(139,0,0,0.18)" stroke-width="0.7" />
             </svg>
             <img
@@ -510,9 +502,18 @@
 
       window.L.marker([lat, lng], { icon: sdLogoPin })
         .addTo(map)
-        .bindPopup(`<strong>${cfg.venue.name}</strong><br>${cfg.venue.address}`);
+        .bindPopup(`<strong>${escapeHTML(venueObj.name)}</strong><br>${escapeHTML(venueObj.address)}`);
+
+      mountedMaps.push(map);
     } catch (_) {
-      fallbackEl.classList.remove("hidden");
+      if (fallbackEl) fallbackEl.classList.remove("hidden");
+    }
+  }
+
+  function initVenueMap() {
+    mountVenueMap("venue-map", "venue-map-fallback", cfg.venue);
+    if (cfg.feastVenue) {
+      mountVenueMap("feast-venue-map", "feast-venue-map-fallback", cfg.feastVenue);
     }
   }
 
@@ -525,6 +526,7 @@
       const stamp = fmt(new Date().toISOString());
       const w = cfg.dates.weddingDay;
       const f = cfg.dates.feastDay;
+      const feastUrl = (cfg.feastVenue && cfg.feastVenue.googleMapsUrl) || cfg.venue.googleMapsUrl;
 
       const ics = [
         "BEGIN:VCALENDAR",
@@ -544,9 +546,9 @@
         `DTSTAMP:${stamp}`,
         `DTSTART:${fmt(f.isoStart)}`,
         `DTEND:${fmt(f.isoEnd)}`,
-        `SUMMARY:विवाह भोज (Bhoye) — ${cfg.couple.groomFirstNameEn} & ${cfg.couple.brideFirstNameEn}`,
+        `SUMMARY:विवाह भोज (Party) — ${cfg.couple.groomFirstNameEn} & ${cfg.couple.brideFirstNameEn}`,
         `LOCATION:${f.venueName}`,
-        `DESCRIPTION:भव्य नेवारी भोज र प्रीति भोज। Directions: ${cfg.venue.googleMapsUrl}`,
+        `DESCRIPTION:भव्य नेवारी भोज र प्रीति भोज। Directions: ${feastUrl}`,
         "END:VEVENT",
         "END:VCALENDAR",
       ].join("\r\n");
@@ -1467,21 +1469,26 @@
   // --------------------------------------------------------------------------
   // COPY VENUE ADDRESS & AMBIENT FLOATING PETALS
   // --------------------------------------------------------------------------
-  function initCopyAddress() {
-    const btn = $("copy-address-btn");
-    if (!btn) return;
+  function bindCopyAddress(btnId, venueObj) {
+    const btn = $(btnId);
+    if (!btn || !venueObj) return;
     btn.addEventListener("click", async () => {
-      const fullAddr = `${cfg.venue.name}, ${cfg.venue.address}`;
+      const fullAddr = `${venueObj.name}, ${venueObj.address}`;
       try {
         await navigator.clipboard.writeText(fullAddr);
         btn.textContent = "कपी भयो ✓";
       } catch (_) {
-        btn.textContent = cfg.venue.address;
+        btn.textContent = venueObj.address;
       }
       setTimeout(() => {
         btn.textContent = "ठेगाना कपी";
       }, 2200);
     });
+  }
+
+  function initCopyAddress() {
+    bindCopyAddress("copy-address-btn", cfg.venue);
+    bindCopyAddress("copy-feast-address-btn", cfg.feastVenue);
   }
 
   function initAmbientPetals() {

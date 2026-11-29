@@ -71,21 +71,36 @@ window.WEDDING_CONFIG = {
       timeLabel: "नेवारी भोज र प्रीति भोज",
       isoStart: "2027-01-17T13:00:00+05:45",
       isoEnd: "2027-01-17T19:30:00+05:45",
-      venueName: "बलम्बु, चन्द्रागिरि, काठमाडौँ",
+      venueName: "चन्द्रागिरि पार्टी प्यालेस, काठमाडौँ",
     },
   },
 
-  // 4. Venue & Navigation
+  // 4. First Map: Marriage Location (2 Magh — Groom's Home, Balambu)
   venue: {
-    name: "बलम्बु, चन्द्रागिरि",
-    subVenue: "विवाह तथा प्रीति भोज स्थल",
+    badge: "पहिलो दिन • २ माघ २०८३",
+    name: "वर निवास — बलम्बु",
+    subVenue: "विवाह समारोह स्थल (घर, बलम्बु)",
     address: "बलम्बु, चन्द्रागिरि नगरपालिका, काठमाडौँ",
     coordinates: {
       lat: 27.69156,
       lng: 85.24745,
     },
     googleMapsUrl: "https://maps.google.com/?q=27.69156,85.24745",
-    landmarks: "चन्द्रागिरि नगरपालिका • कलंकी–थानकोट मार्ग नजिकै",
+    landmarks: "वर निवास (Home), बलम्बु • कलंकी–थानकोट मार्ग नजिकै",
+  },
+
+  // 4b. Second Map: Feast / Party Location (3 Magh — Party Palace)
+  feastVenue: {
+    badge: "दोस्रो दिन • ३ माघ २०८३",
+    name: "चन्द्रागिरि पार्टी प्यालेस",
+    subVenue: "विवाह भोज तथा प्रीति भोज स्थल",
+    address: "सतुङ्गल–बलम्बु मार्ग, चन्द्रागिरि, काठमाडौँ",
+    coordinates: {
+      lat: 27.6902,
+      lng: 85.2615,
+    },
+    googleMapsUrl: "https://maps.google.com/?q=27.6902,85.2615",
+    landmarks: "३ माघ (दिउँसो १:०० बजेदेखि) • पर्याप्त पार्किङ सुविधा",
   },
 
   // 5. Countdown Quote
@@ -131,41 +146,7 @@ window.WEDDING_CONFIG = {
     },
   ],
 
-  // 7. Traditional Feast Highlights (Day 2 Feast Menu)
-  feast: [
-    {
-      category: "सगुन र स्वागत",
-      nepali: "Sagun & Welcome",
-      badge: "शुभ सुरुवात",
-      items: [
-        "खें सगुन (उसिनेको अण्डा, माछा, बारा, वः र ऐला/थ्वँ)",
-        "मसलादार अलैंची चिया र केसर बदाम शर्बत",
-        "परम्परागत नेवारी खाजा र स्वागत पेय",
-      ],
-    },
-    {
-      category: "मुख्य भोज (३ माघ)",
-      nepali: "Royal Newari Bhoye",
-      badge: "शाही थाली",
-      items: [
-        "चतामरी, हाकु छोइला, कचिला र बारा",
-        "शाही पुलाउ, मटन रोगन र पनिर मखनी",
-        "आलु तामा, कालो दाल र मुस्ताङ साग",
-      ],
-    },
-    {
-      category: "मिष्ठान्न (मिठाई)",
-      nepali: "Desserts",
-      badge: "मधुर समापन",
-      items: [
-        "भक्तपुरको प्रसिद्ध जुजु धौ (राजा दही)",
-        "तातो केसर लालमोहन र रसबरी",
-        "परम्परागत लाखामरी र मिठो पान",
-      ],
-    },
-  ],
-
-  // 8. Unforgettable Memory Upload Section (Google Drive + Sheet Sync)
+  // 7. Unforgettable Memory Upload Section (Google Drive + Sheet Sync)
   memoryWall: {
     heading: "अविस्मरणीय सम्झना",
     subtitle:
