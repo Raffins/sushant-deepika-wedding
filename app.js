@@ -451,6 +451,8 @@
         .bindPopup(`<strong>${escapeHTML(venueObj.name)}</strong><br>${escapeHTML(venueObj.address)}`);
 
       feastMapInstance = map;
+      setTimeout(() => map.invalidateSize(), 150);
+      window.addEventListener("resize", () => map.invalidateSize());
     } catch (_) {
       if (fallbackEl) fallbackEl.classList.remove("hidden");
     }
