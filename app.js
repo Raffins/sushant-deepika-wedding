@@ -700,7 +700,7 @@
 
       if (memories.length === 0) {
         gallery.innerHTML = `
-          <div class="col-span-2 flex flex-col items-center justify-center rounded-2xl border border-goldBright/45 bg-ivoryLight/92 px-5 py-8 text-center shadow-lg">
+          <div class="memory-empty-card col-span-2 flex flex-col items-center justify-center rounded-2xl border border-goldBright/60 bg-ivoryLight px-5 py-8 text-center shadow-lg">
             <span class="flex h-11 w-11 items-center justify-center rounded-full border border-gold/60 bg-crimson/10 text-lg text-crimson">✦</span>
             <p class="font-newari-title mt-2.5 text-base text-crimson">सजाइएका सम्झना र सन्देशहरू</p>
             <p class="font-devanagari mt-1 max-w-[240px] text-[11px] leading-relaxed text-charcoal/80">
