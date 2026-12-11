@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * HINDU & NEWARI DIGITAL WEDDING INVITATION — CONFIGURATION FILE (NEPALI FIRST)
+ * HINDU & NEWARI DIGITAL WEDDING INVITATION — CONFIGURATION FILE
  * ============================================================================
  */
 
@@ -16,11 +16,9 @@ window.WEDDING_CONFIG = {
     monogram: "सु र दी",
     monogramEn: "S & D",
     auspiciousHeader: "|| श्री गणेशाय नमः ||",
-    ceremonyTitleDevanagari: "शुभ विवाह निमन्त्रणा",
+    ceremonyTitleDevanagari: "शुभ विवाह प्रीति भोज निमन्त्रणा",
     invitationVerse:
-      "आदरणीय बुवाआमा, मान्यजन तथा पितृहरूको आशीर्वादले हामी दुईको पावन विवाह समारोहमा यहाँको गरिमामय उपस्थितिको हार्दिक निमन्त्रणा गर्दछौं।",
-    invitationVerseEn:
-      "With the blessings of our parents & elders, we cordially invite you to grace our sacred union.",
+      "आदरणीय बुवाआमा, मान्यजन तथा पितृहरूको आशीर्वादले सुशान्त र दीपिकाको पावन विवाह उपलक्ष्यमा आयोजित प्रीति भोज समारोहमा यहाँको गरिमामय उपस्थितिको हार्दिक निमन्त्रणा गर्दछौं।",
     portraitImage: "assets/couple-portrait.jpg",
     blessingImage: "assets/couple-blessing.jpg",
   },
@@ -43,55 +41,23 @@ window.WEDDING_CONFIG = {
     },
   },
 
-  // 3. Two Separate Days: Wedding Day (2 Magh) & Party / Feast (3 Magh)
-  dates: {
-    weddingDay: {
-      badge: "पहिलो दिन • शुभ विवाह",
-      title: "विवाह समारोह",
-      bikramSambat: "२ माघ २०८३",
-      bikramSambatEn: "2 Magh 2083",
-      gregorianDate: "Jan 16, 2027",
-      dayOfWeek: "शनिबार • Saturday",
-      time: "बिहान १०:३० बजे",
-      timeEn: "10:30 AM",
-      timeLabel: "शुभ लग्न (Muhurta)",
-      isoStart: "2027-01-16T09:30:00+05:45",
-      isoEnd: "2027-01-16T16:30:00+05:45",
-      venueName: "बलम्बु, चन्द्रागिरि, काठमाडौँ",
-    },
-    feastDay: {
-      badge: "दोस्रो दिन • विवाह भोज",
-      title: "प्रीति भोज (Party)",
-      bikramSambat: "३ माघ २०८३",
-      bikramSambatEn: "3 Magh 2083",
-      gregorianDate: "Jan 17, 2027",
-      dayOfWeek: "आइतबार • Sunday",
-      time: "दिउँसो १:०० – ७:३०",
-      timeEn: "1:00 PM – 7:30 PM",
-      timeLabel: "नेवारी भोज र प्रीति भोज",
-      isoStart: "2027-01-17T13:00:00+05:45",
-      isoEnd: "2027-01-17T19:30:00+05:45",
-      venueName: "चन्द्रागिरि पार्टी प्यालेस, काठमाडौँ",
-    },
+  // 3. Party / Wedding Feast Date (3 Magh 2083)
+  feastDay: {
+    badge: "शुभ विवाह प्रीति भोज",
+    title: "भव्य नेवारी तथा प्रीति भोज",
+    bikramSambat: "३ माघ २०८३",
+    bikramSambatEn: "3 Magh 2083 BS",
+    gregorianDate: "Jan 17, 2027",
+    dayOfWeek: "आइतबार • Sunday",
+    time: "दिउँसो १:०० – साँझ ७:३०",
+    timeEn: "1:00 PM – 7:30 PM",
+    timeLabel: "भोज समय",
+    isoStart: "2027-01-17T13:00:00+05:45",
+    isoEnd: "2027-01-17T19:30:00+05:45",
   },
 
-  // 4. First Map: Marriage Location (2 Magh — Groom's Home, Balambu)
-  venue: {
-    badge: "पहिलो दिन • २ माघ २०८३",
-    name: "वर निवास — बलम्बु",
-    subVenue: "विवाह समारोह स्थल (घर, बलम्बु)",
-    address: "बलम्बु, चन्द्रागिरि नगरपालिका, काठमाडौँ",
-    coordinates: {
-      lat: 27.69156,
-      lng: 85.24745,
-    },
-    googleMapsUrl: "https://maps.google.com/?q=27.69156,85.24745",
-    landmarks: "वर निवास (Home), बलम्बु • कलंकी–थानकोट मार्ग नजिकै",
-  },
-
-  // 4b. Second Map: Feast / Party Location (3 Magh — Party Palace)
+  // 4. Party Palace Venue & Map Coordinates
   feastVenue: {
-    badge: "दोस्रो दिन • ३ माघ २०८३",
     name: "चन्द्रागिरि पार्टी प्यालेस",
     subVenue: "विवाह भोज तथा प्रीति भोज स्थल",
     address: "सतुङ्गल–बलम्बु मार्ग, चन्द्रागिरि, काठमाडौँ",
@@ -100,7 +66,7 @@ window.WEDDING_CONFIG = {
       lng: 85.2615,
     },
     googleMapsUrl: "https://maps.google.com/?q=27.6902,85.2615",
-    landmarks: "३ माघ (दिउँसो १:०० बजेदेखि) • पर्याप्त पार्किङ सुविधा",
+    landmarks: "कलंकी–थानकोट मार्ग नजिकै • पर्याप्त पार्किङ सुविधा",
   },
 
   // 5. Countdown Quote
@@ -110,93 +76,22 @@ window.WEDDING_CONFIG = {
       "सात पावन कदमसँगै जीवनभरको मित्रता, शक्ति र समर्पण।",
   },
 
-  // 6. Wedding Ceremonies & Feast Schedule (Across Two Separate Days)
-  rituals: [
-    {
-      dayTag: "पहिलो दिन • २ माघ",
-      time: "बिहान ०९:३०",
-      title: "जन्ती आगमन र ग्वय् दायेगु",
-      subtitle: "Janti & Betel-Nut Welcome",
-      description:
-        "धिमे र पञ्चैबाजाको मंगल धुनसहित जन्ती आगमन तथा परम्परागत नेवारी ग्वय् दायेगु स्वागत संस्कार।",
-    },
-    {
-      dayTag: "पहिलो दिन • २ माघ",
-      time: "बिहान १०:३०",
-      title: "स्वयम्भु / कन्यादान र सिन्दुरदान",
-      subtitle: "Vedic & Newari Rites",
-      description:
-        "शुभ लग्नमा वैदिक तथा नेवारी विधिअनुसार वरमाला, कन्यादान र पावन सिन्दुरदान समारोह।",
-    },
-    {
-      dayTag: "पहिलो दिन • २ माघ",
-      time: "दिउँसो ०१:३०",
-      title: "सगुन र पारिवारिक सम्य् बजि",
-      subtitle: "Sagun & Samay Baji",
-      description:
-        "खें सगुन आशीर्वाद तथा परम्परागत नेवारी सम्य् बजि ग्रहण कार्यक्रम।",
-    },
-    {
-      dayTag: "दोस्रो दिन • ३ माघ",
-      time: "दिउँसो ०१:००",
-      title: "विवाह भोज र प्रीति भोज",
-      subtitle: "Grand Newari Bhoye",
-      description:
-        "इष्टमित्र र आफन्तजनहरूको सम्मानमा भव्य नेवारी भोज, संगीत र रमाइलो रात्रिभोज।",
-    },
-  ],
-
-  // 7. Unforgettable Memory Upload Section (Google Drive + Sheet Sync)
+  // 6. Unforgettable Memory Upload Section (Google Drive + Sheet Sync)
   memoryWall: {
     heading: "अविस्मरणीय सम्झना",
     subtitle:
-      "दुलाहा वा दुलहीसँगका रमाइला पुराना तस्बिरहरू अहिले नै अपलोड गरी सम्झना भित्तामा सजाउनुहोस्!",
-    // Deploy google-apps-script.gs as a Web App and paste its URL below to save
-    // all guest photos directly to your Google Drive folder and share them live:
-    uploadWebhookUrl: "https://script.google.com/macros/s/AKfycbxOZj4Kv3rDnb_bTbMPi2iHCA4QyZDualhohBcSLh_viYhf-X1Dw-SyjFVVVICdRL-j/exec",
+      "दुलाहा वा दुलहीसँगका रमाइला पुराना तस्बिर वा शुभकामना सन्देश अहिले नै साझा गर्नुहोस्!",
+    uploadWebhookUrl:
+      "https://script.google.com/macros/s/AKfycbxOZj4Kv3rDnb_bTbMPi2iHCA4QyZDualhohBcSLh_viYhf-X1Dw-SyjFVVVICdRL-j/exec",
   },
 
-  // 9. Cultural Trivia / Icebreaker (3 Questions in Nepali)
-  quiz: [
-    {
-      question: "परम्परागत नेवारी 'खें सगुन' ले के को प्रतीक जनाउँछ?",
-      options: [
-        "पञ्चतत्त्वको सन्तुलन, शुभ साइत र सौभाग्यको आशीर्वाद",
-        "वर्षा ऋतुको सुरुवात",
-        "मध्यरातको नृत्य प्रतियोगिता",
-      ],
-      correctIndex: 0,
-      fact: "खें सगुनमा रहने अण्डा, माछा, बारा, मासु र ऐला/थ्वँ ले पञ्चतत्त्व (पृथ्वी, जल, अग्नि, वायु, आकाश) को प्रतिनिधित्व गर्दछन्!",
-    },
-    {
-      question: "'ग्वय् दायेगु' संस्कारमा मान्यजनको सम्मानका लागि के अर्पण गरिन्छ?",
-      options: [
-        "केराको पातमा बेरिएको चाँदीको सिक्का",
-        "सुपारी (ग्वय्) सजाइएको सगुन थाली",
-        "ढाकाको रुमाल मात्र",
-      ],
-      correctIndex: 1,
-      fact: "दश गोटा सिङ्गो सुपारी (ग्वय्) अर्पण गर्ने चलन दुई परिवारबीचको आजीवन आत्मीय सम्बन्ध र सम्मानको प्रतीक हो।",
-    },
-    {
-      question: "नेवारी परम्परागत पोशाकमा दुलाहाले काँधमा ओढ्ने सेतो र रातो किनारा भएको कपडालाई के भनिन्छ?",
-      options: [
-        "हाकु पटासी",
-        "खस्तो / गा (Khasto)",
-        "सिरबन्दी",
-      ],
-      correctIndex: 1,
-      fact: "कालो दौरा सुरुवाल र भादगाउँले टोपीमाथि ओढिने सेतो-रातो खस्तो (गा) ले नेवारी दुलाहाको शोभा बढाउँछ!",
-    },
-  ],
-
-  // 10. Personalized JPEG Invitation Card Download Settings
+  // 7. Personalized JPEG Invitation Card Download Settings
   downloadCard: {
     footerNote: "प्रार्थी: समस्त श्रेष्ठ तथा शिख्रकार परिवार",
-    filePrefix: "Sushant-Deepika-Wedding-Invitation",
+    filePrefix: "Sushant-Deepika-Party-Invitation",
   },
 
-  // 11. Audio Settings
+  // 8. Audio Settings
   audio: {
     src: "audio.mp3",
   },

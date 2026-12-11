@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * HINDU & NEWARI DIGITAL WEDDING INVITATION — APPLICATION LOGIC (NEPALI FIRST)
+ * HINDU & NEWARI DIGITAL WEDDING INVITATION — APPLICATION LOGIC (6-PAGE FLOW)
  * ============================================================================
  */
 (function () {
@@ -16,17 +16,24 @@
     return String(num).replace(/\d/g, (d) => digits[Number(d)]);
   }
 
+  function escapeHTML(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
   // --------------------------------------------------------------------------
   // 1. HYDRATE CONTENT FROM config.js
   // --------------------------------------------------------------------------
   function hydrateContent() {
-    // Door threshold couple names
     const doorNames = $("door-couple-names");
     if (doorNames) {
       doorNames.textContent = `${cfg.couple.groomFirstName} र ${cfg.couple.brideFirstName}`;
     }
 
-    // Hero & Families
+    // Page 1: Hero & Families
     $("hero-auspicious").textContent = cfg.couple.auspiciousHeader;
     $("hero-ceremony-title").textContent = cfg.couple.ceremonyTitleDevanagari;
     $("hero-groom-name").textContent = cfg.couple.groomFirstName;
@@ -45,95 +52,40 @@
     $("bride-grandparents").textContent = cfg.families.bride.grandparents;
     $("bride-parents").textContent = `${cfg.families.bride.parents} (${cfg.families.bride.residence})`;
 
-    // Two Separate Days: Wedding Day & Wedding Feast
-    const w = cfg.dates.weddingDay;
-    $("wday-badge").textContent = `${w.badge} — ${w.title}`;
-    $("wday-bs-np").textContent = w.bikramSambat;
-    $("wday-bs-en").textContent = w.bikramSambatEn;
-    $("wday-greg").textContent = w.gregorianDate;
-    $("wday-day").textContent = w.dayOfWeek;
-    $("wday-time-label").textContent = w.timeLabel;
-    $("wday-time").textContent = w.time;
-
-    const f = cfg.dates.feastDay;
-    $("fday-badge").textContent = `${f.badge} — ${f.title}`;
+    // Page 2: Party Date (3 Magh) & Party Palace Location
+    const f = cfg.feastDay;
+    $("fday-badge").textContent = f.badge;
     $("fday-bs-np").textContent = f.bikramSambat;
-    $("fday-bs-en").textContent = f.bikramSambatEn;
-    $("fday-greg").textContent = f.gregorianDate;
     $("fday-day").textContent = f.dayOfWeek;
-    $("fday-time-label").textContent = f.timeLabel;
+    $("fday-greg").textContent = f.gregorianDate;
     $("fday-time").textContent = f.time;
 
-    // First Map: Marriage Location (2 Magh — Home, Balambu)
-    $("venue-day-badge").textContent = cfg.venue.badge;
-    $("venue-name").textContent = cfg.venue.name;
-    $("venue-sub").textContent = cfg.venue.subVenue;
-    $("venue-address").textContent = cfg.venue.address;
-    $("venue-landmarks").textContent = cfg.venue.landmarks;
-    $("venue-maps-link").href = cfg.venue.googleMapsUrl;
+    $("feast-venue-name").textContent = cfg.feastVenue.name;
+    $("feast-venue-sub").textContent = cfg.feastVenue.subVenue;
+    $("feast-venue-address").textContent = cfg.feastVenue.address;
+    $("feast-venue-landmarks").textContent = cfg.feastVenue.landmarks;
+    $("feast-venue-maps-link").href = cfg.feastVenue.googleMapsUrl;
 
-    // Second Map: Feast / Party Location (3 Magh — Party Palace)
-    if (cfg.feastVenue) {
-      $("feast-venue-day-badge").textContent = cfg.feastVenue.badge;
-      $("feast-venue-name").textContent = cfg.feastVenue.name;
-      $("feast-venue-sub").textContent = cfg.feastVenue.subVenue;
-      $("feast-venue-address").textContent = cfg.feastVenue.address;
-      $("feast-venue-landmarks").textContent = cfg.feastVenue.landmarks;
-      $("feast-venue-maps-link").href = cfg.feastVenue.googleMapsUrl;
-    }
-
-    // Countdown Quote
+    // Page 3: Countdown Quote
     $("quote-sanskrit").textContent = cfg.countdown.sanskritQuote;
     $("quote-translation").textContent = `"${cfg.countdown.translation}"`;
 
-    // Two-Day Rituals & Feast Schedule
-    const timelineEl = $("rituals-timeline");
-    const lineHTML = `<div class="absolute bottom-3 left-[11px] top-3 w-[1.5px] bg-gradient-to-b from-gold/30 via-gold to-gold/30"></div>`;
-    timelineEl.innerHTML =
-      lineHTML +
-      cfg.rituals
-        .map((item, idx) => {
-          const isDayTwo = idx === cfg.rituals.length - 1;
-          const badgeClass = isDayTwo
-            ? "border border-gold bg-gold/15 text-crimson"
-            : "bg-crimson text-ivoryLight";
-          return `
-        <div class="relative overflow-hidden rounded-xl border border-gold/50 bg-ivoryLight/95 p-2.5 pl-3 shadow-sm">
-          <span class="absolute bottom-0 left-0 top-0 w-1 ${isDayTwo ? "bg-gold" : "bg-crimson"}"></span>
-          <span class="absolute -left-[22px] top-3.5 flex h-4 w-4 items-center justify-center rounded-full border border-goldBright ${isDayTwo ? "bg-gold" : "bg-crimson"} shadow">
-            <span class="h-1.5 w-1.5 rounded-full bg-ivoryLight"></span>
-          </span>
-          <div class="flex flex-wrap items-center justify-between gap-1">
-            <span class="font-devanagari rounded-full px-2.5 py-0.5 text-[9.5px] font-semibold ${badgeClass}">${item.dayTag}</span>
-            <span class="font-devanagari text-[10.5px] font-bold text-crimson">${item.time}</span>
-          </div>
-          <div class="mt-1 flex items-baseline justify-between gap-2">
-            <h3 class="font-newari-title text-[15px] leading-tight text-charcoal">${item.title}</h3>
-            <span class="shrink-0 text-[8.5px] font-semibold uppercase tracking-wider text-gold">${item.subtitle}</span>
-          </div>
-          <p class="font-devanagari mt-0.5 text-[10.5px] leading-snug text-charcoal/80">${item.description}</p>
-        </div>`;
-        })
-        .join("");
-
-    // Memory Wall copy
-    $("memory-heading").textContent = `${cfg.memoryWall.heading} • फोटो थप्नुहोस्`;
+    // Page 4: Memory Wall
+    $("memory-heading").textContent = `${cfg.memoryWall.heading} • फोटो वा सन्देश`;
     $("memory-subtitle").textContent = cfg.memoryWall.subtitle;
 
-    // Closing Card (Symmetric Two-Column Date Pills + Ornate Monogram)
+    // Page 6: Closing Card
     $("closing-blessing-img").src = cfg.couple.blessingImage;
     $("closing-names").textContent = `${cfg.couple.groomFirstName} र ${cfg.couple.brideFirstName}`;
     const gInitial = escapeHTML(cfg.couple.groomFirstNameEn.charAt(0));
     const bInitial = escapeHTML(cfg.couple.brideFirstNameEn.charAt(0));
     $("closing-monogram").innerHTML = `${gInitial} <span class="font-serif-italic text-base font-normal">&amp;</span> ${bInitial}`;
-    $("closing-wday-np").textContent = w.bikramSambat;
-    $("closing-wday-en").textContent = `${w.gregorianDate} • ${w.timeEn}`;
-    $("closing-fday-np").textContent = f.bikramSambat;
-    $("closing-fday-en").textContent = `${f.gregorianDate} • 1:00 PM`;
+    $("closing-fday-np").textContent = `${f.bikramSambat} • ${f.dayOfWeek.split("•")[0].trim()}`;
+    $("closing-fday-en").textContent = `${f.gregorianDate} • ${f.timeEn} • ${cfg.feastVenue.name}`;
   }
 
   // --------------------------------------------------------------------------
-  // 2. AUDIO ENGINE (MP3 + Gentle Web Audio API Bansuri/Tanpura Synthesizer)
+  // 2. AUDIO ENGINE (MP3 + Web Audio API Synthesizer + Background Auto-Pause)
   // --------------------------------------------------------------------------
   const AudioEngine = {
     isPlaying: false,
@@ -164,7 +116,6 @@
           resolve(false);
           return;
         }
-        // Only assign src once so pause/unmute resumes seamlessly without restarting
         if (!this.mp3El.getAttribute("src")) {
           this.mp3El.setAttribute("src", cfg.audio.src);
           this.mp3El.load();
@@ -339,7 +290,6 @@
 
     openBtn.addEventListener("click", () => {
       overlay.classList.add("is-open");
-      // Smoothly bring the blurred Hero card underneath into sharp focus
       snapContainer.classList.remove("is-blurred");
       audioBtn.classList.remove("hidden");
       dotsNav.classList.remove("hidden");
@@ -357,7 +307,6 @@
 
     audioBtn.addEventListener("click", () => AudioEngine.toggle());
 
-    // Automatically pause music when browser is minimized, tab switched, or closed
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) {
         AudioEngine.pauseForBackground();
@@ -369,7 +318,6 @@
     window.addEventListener("pagehide", () => AudioEngine.stop());
     window.addEventListener("beforeunload", () => AudioEngine.stop());
     window.addEventListener("blur", () => {
-      // On Windows/macOS taskbar minimize or app switch, pause cleanly if hidden
       if (document.hidden) {
         AudioEngine.pauseForBackground();
       }
@@ -377,8 +325,10 @@
   }
 
   // --------------------------------------------------------------------------
-  // 4. SCROLL-SNAP NAVIGATION & INTERSECTION OBSERVER ANIMATIONS
+  // 4. SCROLL-SNAP NAVIGATION & INTERSECTION OBSERVER
   // --------------------------------------------------------------------------
+  let feastMapInstance = null;
+
   function initScrollAndObservers() {
     const container = $("snap-container");
     const sections = Array.from(document.querySelectorAll(".snap-section"));
@@ -414,8 +364,8 @@
             entry.target.querySelectorAll(".reveal-up").forEach((el) => {
               el.classList.add("is-visible");
             });
-            if (idx === 2 || idx === 5) {
-              mountedMaps.forEach((m) => setTimeout(() => m.invalidateSize(), 120));
+            if (idx === 1 && feastMapInstance) {
+              setTimeout(() => feastMapInstance.invalidateSize(), 120);
             }
           }
         });
@@ -427,13 +377,12 @@
   }
 
   // --------------------------------------------------------------------------
-  // 5. VENUE MAPS (MARRIAGE HOME & FEAST PARTY PALACE + OFFLINE SVG FALLBACK)
+  // 5. PARTY PALACE LOCATION MAP (PAGE 2)
   // --------------------------------------------------------------------------
-  const mountedMaps = [];
-
-  function mountVenueMap(mapId, fallbackId, venueObj) {
-    const mapEl = $(mapId);
-    const fallbackEl = $(fallbackId);
+  function initFeastVenueMap() {
+    const mapEl = $("feast-venue-map");
+    const fallbackEl = $("feast-venue-map-fallback");
+    const venueObj = cfg.feastVenue;
     if (!mapEl || !venueObj || !venueObj.coordinates) return;
     const { lat, lng } = venueObj.coordinates;
 
@@ -465,9 +414,6 @@
 
       tiles.addTo(map);
 
-      const goldGradId = `pinGold-${mapId}`;
-      const crimsonGradId = `pinCrimson-${mapId}`;
-
       const sdLogoPin = window.L.divIcon({
         className: "",
         html: `
@@ -475,19 +421,19 @@
             <span class="map-pin-beacon"></span>
             <svg viewBox="0 0 52 62" width="52" height="62" fill="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
-                <linearGradient id="${goldGradId}" x1="6" y1="4" x2="46" y2="52" gradientUnits="userSpaceOnUse">
+                <linearGradient id="pinGold" x1="6" y1="4" x2="46" y2="52" gradientUnits="userSpaceOnUse">
                   <stop offset="0%" stop-color="#FFF0B5" />
                   <stop offset="50%" stop-color="#D4AF37" />
                   <stop offset="100%" stop-color="#8A6312" />
                 </linearGradient>
-                <linearGradient id="${crimsonGradId}" x1="12" y1="4" x2="40" y2="56" gradientUnits="userSpaceOnUse">
+                <linearGradient id="pinCrimson" x1="12" y1="4" x2="40" y2="56" gradientUnits="userSpaceOnUse">
                   <stop offset="0%" stop-color="#A61717" />
                   <stop offset="55%" stop-color="#8B0000" />
                   <stop offset="100%" stop-color="#520000" />
                 </linearGradient>
               </defs>
-              <path d="M26 2 C13 2 3 12 3 24.5 C3 38.5 26 59 26 59 C26 59 49 38.5 49 24.5 C49 12 39 2 26 2 Z" fill="url(#${crimsonGradId})" stroke="url(#${goldGradId})" stroke-width="2.4" />
-              <circle cx="26" cy="24" r="18" fill="#FFFDF8" stroke="url(#${goldGradId})" stroke-width="1.6" />
+              <path d="M26 2 C13 2 3 12 3 24.5 C3 38.5 26 59 26 59 C26 59 49 38.5 49 24.5 C49 12 39 2 26 2 Z" fill="url(#pinCrimson)" stroke="url(#pinGold)" stroke-width="2.4" />
+              <circle cx="26" cy="24" r="18" fill="#FFFDF8" stroke="url(#pinGold)" stroke-width="1.6" />
               <circle cx="26" cy="24" r="16.2" fill="none" stroke="rgba(139,0,0,0.18)" stroke-width="0.7" />
             </svg>
             <img
@@ -504,51 +450,36 @@
         .addTo(map)
         .bindPopup(`<strong>${escapeHTML(venueObj.name)}</strong><br>${escapeHTML(venueObj.address)}`);
 
-      mountedMaps.push(map);
+      feastMapInstance = map;
     } catch (_) {
       if (fallbackEl) fallbackEl.classList.remove("hidden");
     }
   }
 
-  function initVenueMap() {
-    mountVenueMap("venue-map", "venue-map-fallback", cfg.venue);
-    if (cfg.feastVenue) {
-      mountVenueMap("feast-venue-map", "feast-venue-map-fallback", cfg.feastVenue);
-    }
-  }
-
   // --------------------------------------------------------------------------
-  // 6. SAVE BOTH DATES (.ICS CALENDAR DOWNLOAD)
+  // 6. ADD TO CALENDAR (.ICS DOWNLOAD ON PAGE 5)
   // --------------------------------------------------------------------------
   function initCalendarDownload() {
-    $("add-calendar-btn").addEventListener("click", () => {
+    const btn = $("add-calendar-btn");
+    if (!btn) return;
+    btn.addEventListener("click", () => {
       const fmt = (iso) => new Date(iso).toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
       const stamp = fmt(new Date().toISOString());
-      const w = cfg.dates.weddingDay;
-      const f = cfg.dates.feastDay;
-      const feastUrl = (cfg.feastVenue && cfg.feastVenue.googleMapsUrl) || cfg.venue.googleMapsUrl;
+      const f = cfg.feastDay;
+      const v = cfg.feastVenue;
 
       const ics = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        "PRODID:-//Hindu Newari Wedding Invitation//NE",
+        "PRODID:-//Hindu Newari Wedding Party Invitation//NE",
         "BEGIN:VEVENT",
-        `UID:${Date.now()}-wedding@newari-invite`,
-        `DTSTAMP:${stamp}`,
-        `DTSTART:${fmt(w.isoStart)}`,
-        `DTEND:${fmt(w.isoEnd)}`,
-        `SUMMARY:शुभ विवाह — ${cfg.couple.groomFirstNameEn} & ${cfg.couple.brideFirstNameEn}`,
-        `LOCATION:${w.venueName}`,
-        `DESCRIPTION:${cfg.couple.invitationVerse} Directions: ${cfg.venue.googleMapsUrl}`,
-        "END:VEVENT",
-        "BEGIN:VEVENT",
-        `UID:${Date.now()}-feast@newari-invite`,
+        `UID:${Date.now()}-party@newari-invite`,
         `DTSTAMP:${stamp}`,
         `DTSTART:${fmt(f.isoStart)}`,
         `DTEND:${fmt(f.isoEnd)}`,
-        `SUMMARY:विवाह भोज (Party) — ${cfg.couple.groomFirstNameEn} & ${cfg.couple.brideFirstNameEn}`,
-        `LOCATION:${f.venueName}`,
-        `DESCRIPTION:भव्य नेवारी भोज र प्रीति भोज। Directions: ${feastUrl}`,
+        `SUMMARY:शुभ विवाह प्रीति भोज — ${cfg.couple.groomFirstNameEn} & ${cfg.couple.brideFirstNameEn}`,
+        `LOCATION:${v.name}, ${v.address}`,
+        `DESCRIPTION:${cfg.couple.invitationVerse} Directions: ${v.googleMapsUrl}`,
         "END:VEVENT",
         "END:VCALENDAR",
       ].join("\r\n");
@@ -557,7 +488,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `${cfg.couple.groomFirstNameEn}-${cfg.couple.brideFirstNameEn}-Wedding-and-Feast.ics`;
+      a.download = `${cfg.couple.groomFirstNameEn}-${cfg.couple.brideFirstNameEn}-Party.ics`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -566,20 +497,19 @@
   }
 
   // --------------------------------------------------------------------------
-  // 7. LIVE COUNTDOWN (NEPALI NUMERALS + FEAST COUNTER)
+  // 7. LIVE COUNTDOWN (PAGE 3 — COUNTING DOWN TO 3 MAGH PARTY)
   // --------------------------------------------------------------------------
   function updateTimers() {
     const now = Date.now();
-    const weddingTarget = new Date(cfg.dates.weddingDay.isoStart).getTime();
-    const feastTarget = new Date(cfg.dates.feastDay.isoStart).getTime();
-    const diff = weddingTarget - now;
+    const feastTarget = new Date(cfg.feastDay.isoStart).getTime();
+    const diff = feastTarget - now;
 
     if (diff <= 0) {
       $("cd-days").textContent = "००";
       $("cd-hours").textContent = "००";
       $("cd-mins").textContent = "००";
       $("cd-secs").textContent = "००";
-      $("countdown-status").textContent = "शुभ विवाह सम्पन्न • आज पावन विवाह दिन!";
+      $("countdown-status").textContent = "शुभ विवाह प्रीति भोजको हार्दिक स्वागतम्!";
     } else {
       const d = Math.floor(diff / (1000 * 60 * 60 * 24));
       const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
@@ -590,16 +520,10 @@
       $("cd-hours").textContent = toNepaliDigits(String(h).padStart(2, "0"));
       $("cd-mins").textContent = toNepaliDigits(String(m).padStart(2, "0"));
       $("cd-secs").textContent = toNepaliDigits(String(s).padStart(2, "0"));
-      $("countdown-status").textContent = `विवाह दिन (${cfg.dates.weddingDay.bikramSambat}) सम्म बाँकी समय`;
+      $("countdown-status").textContent = `प्रीति भोज (${cfg.feastDay.bikramSambat}) सम्म बाँकी समय`;
     }
 
-    const feastDiff = feastTarget - now;
-    if (feastDiff > 0) {
-      const fd = Math.ceil(feastDiff / (1000 * 60 * 60 * 24));
-      $("feast-countdown-pill").textContent = `विवाह भोज (${cfg.dates.feastDay.bikramSambat}) हुन ${toNepaliDigits(fd)} दिन बाँकी`;
-    } else {
-      $("feast-countdown-pill").textContent = "भव्य नेवारी भोजको शुभकामना!";
-    }
+    $("feast-countdown-pill").textContent = `${cfg.feastVenue.name} • ${cfg.feastDay.time}`;
   }
 
   // --------------------------------------------------------------------------
@@ -657,7 +581,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 9. UNFORGETTABLE MEMORY UPLOAD WALL (LIVE UPLOAD NOW)
+  // 9. SHARE A MEMORY & MESSAGE WALL (PAGE 4 — GOOGLE DRIVE SYNC)
   // --------------------------------------------------------------------------
   const MEMORY_STORAGE_KEY = "newari_wedding_memories_v1";
 
@@ -697,14 +621,6 @@
     try {
       localStorage.setItem(MEMORY_STORAGE_KEY, JSON.stringify(list));
     } catch (_) {}
-  }
-
-  function escapeHTML(str) {
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
   }
 
   function initMemoryWall() {
@@ -776,7 +692,6 @@
             </div>`;
           }
 
-          // Message / Blessing Note Card (when uploaded without photo)
           return `
           <div data-open-id="${m.id}" class="polaroid-card relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-xl border border-gold/75 bg-gradient-to-b from-ivoryLight to-ivory p-2.5 shadow-md">
             <div>
@@ -934,100 +849,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 10. CULTURAL TRIVIA MINI-QUIZ (NEPALI)
-  // --------------------------------------------------------------------------
-  function initQuiz() {
-    const startView = $("quiz-start-view");
-    const questionView = $("quiz-question-view");
-    const resultView = $("quiz-result-view");
-
-    const nameInput = $("quiz-guest-name");
-    const startBtn = $("quiz-start-btn");
-    const nextBtn = $("quiz-next-btn");
-    const replayBtn = $("quiz-replay-btn");
-
-    let guestName = "आदरणीय अतिथि";
-    let qIndex = 0;
-    let score = 0;
-
-    function renderQuestion() {
-      const q = cfg.quiz[qIndex];
-      $("quiz-progress").textContent = `प्रश्न ${toNepaliDigits(qIndex + 1)} / ${toNepaliDigits(cfg.quiz.length)}`;
-      $("quiz-live-score").textContent = `अङ्क: ${toNepaliDigits(score)}`;
-      $("quiz-q-text").textContent = q.question;
-      $("quiz-fact").classList.add("hidden");
-      nextBtn.classList.add("hidden");
-
-      const optionsEl = $("quiz-options");
-      const letters = ["क", "ख", "ग", "घ"];
-      optionsEl.innerHTML = q.options
-        .map(
-          (opt, idx) => `
-          <button
-            type="button"
-            data-idx="${idx}"
-            class="quiz-opt-btn font-devanagari flex w-full items-center gap-2.5 rounded-xl border border-gold/50 bg-ivory px-3 py-2 text-left text-xs font-medium text-charcoal transition hover:border-crimson hover:bg-crimson/5"
-          ><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-gold/60 bg-ivoryLight text-[10px] font-bold text-crimson">${letters[idx] || idx + 1}</span><span>${opt}</span></button>`
-        )
-        .join("");
-
-      optionsEl.querySelectorAll(".quiz-opt-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const chosen = Number(btn.dataset.idx);
-          const allBtns = optionsEl.querySelectorAll(".quiz-opt-btn");
-          allBtns.forEach((b) => (b.disabled = true));
-
-          if (chosen === q.correctIndex) {
-            score += 1;
-            btn.classList.add("border-emerald-700", "bg-emerald-50", "text-emerald-900", "font-semibold");
-          } else {
-            btn.classList.add("border-crimson", "bg-crimson/10", "text-crimson");
-            allBtns[q.correctIndex].classList.add("border-emerald-700", "bg-emerald-50", "text-emerald-900", "font-semibold");
-          }
-
-          $("quiz-live-score").textContent = `अङ्क: ${toNepaliDigits(score)}`;
-          $("quiz-fact").textContent = q.fact;
-          $("quiz-fact").classList.remove("hidden");
-          nextBtn.textContent = qIndex < cfg.quiz.length - 1 ? "अर्को प्रश्न →" : "नतिजा हेर्नुहोस् ✨";
-          nextBtn.classList.remove("hidden");
-        });
-      });
-    }
-
-    startBtn.addEventListener("click", () => {
-      guestName = nameInput.value.trim() || "आदरणीय अतिथि";
-      qIndex = 0;
-      score = 0;
-      startView.classList.add("hidden");
-      resultView.classList.add("hidden");
-      questionView.classList.remove("hidden");
-      renderQuestion();
-    });
-
-    nextBtn.addEventListener("click", () => {
-      qIndex += 1;
-      if (qIndex < cfg.quiz.length) {
-        renderQuestion();
-      } else {
-        questionView.classList.add("hidden");
-        resultView.classList.remove("hidden");
-        $("quiz-result-score").textContent = `${toNepaliDigits(score)} / ${toNepaliDigits(cfg.quiz.length)}`;
-        $("quiz-result-msg").textContent =
-          score === cfg.quiz.length
-            ? `बधाई छ ${guestName}! तपाईं नेवारी संस्कृति तथा ${cfg.couple.groomFirstName} र ${cfg.couple.brideFirstName} को उत्सबबारे साँच्चै जानकार हुनुहुँदो रहेछ!`
-            : `धन्यवाद ${guestName}! विवाह समारोह र भव्य नेवारी भोजमा भेटेर रमाइलो गरौँला!`;
-        launchConfetti();
-      }
-    });
-
-    replayBtn.addEventListener("click", () => {
-      resultView.classList.add("hidden");
-      startView.classList.remove("hidden");
-    });
-  }
-
-  // --------------------------------------------------------------------------
-  // 11. PERSONALIZED JPEG INVITATION GENERATOR & DOWNLOADER (NEPALI + NEWARI)
+  // 10. PERSONALIZED JPEG INVITATION GENERATOR & MOBILE SAVE MODAL (PAGE 5)
   // --------------------------------------------------------------------------
   function initPersonalizedDownload() {
     const canvas = $("invite-card-canvas");
@@ -1099,7 +921,6 @@
       const H = canvas.height; // 1512
       const recipient = (rawRecipient || "").trim() || "आदरणीय अतिथि तथा परिवारजन";
 
-      // 1. Warm Silk Base + Embossed Floral Relief Background
       const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
       bgGrad.addColorStop(0, "#FFFDF9");
       bgGrad.addColorStop(0.5, "#FAF6F0");
@@ -1125,12 +946,12 @@
         ctx.drawImage(bgEmbossedImg, bx, by, bw, bh);
       }
 
-      // 2. Elevated Vellum Inner Plaque with Double Royal Borders
+      // Elevated Vellum Inner Plaque
       ctx.save();
       ctx.shadowColor = "rgba(43, 24, 24, 0.22)";
       ctx.shadowBlur = 32;
       ctx.shadowOffsetY = 10;
-      ctx.fillStyle = "rgba(255, 252, 246, 0.91)";
+      ctx.fillStyle = "rgba(255, 252, 246, 0.92)";
       ctx.beginPath();
       ctx.roundRect(84, 72, W - 168, H - 144, 28);
       ctx.fill();
@@ -1153,17 +974,17 @@
       drawCornerFlourish(112, H - 100, 1, -1);
       drawCornerFlourish(W - 112, H - 100, -1, -1);
 
-      // 3. Top Auspicious Header
+      // Top Auspicious Header
       ctx.textAlign = "center";
       ctx.fillStyle = "#C59B27";
       ctx.font = "600 26px 'Noto Serif Devanagari', Georgia, serif";
       ctx.fillText(cfg.couple.auspiciousHeader, W / 2, 146);
 
       ctx.fillStyle = "#8B0000";
-      ctx.font = "400 44px 'Yatra One', 'Noto Serif Devanagari', serif";
+      ctx.font = "400 42px 'Yatra One', 'Noto Serif Devanagari', serif";
       ctx.fillText(cfg.couple.ceremonyTitleDevanagari, W / 2, 198);
 
-      // 4. Delicate Vector Torana Arch Crown above Couple Medallion
+      // Torana Crown & Double-Matted Couple Portrait Arch
       ctx.save();
       ctx.strokeStyle = "#C59B27";
       ctx.lineWidth = 3;
@@ -1181,7 +1002,6 @@
       ctx.stroke();
       ctx.restore();
 
-      // 5. Double-Matted Couple Portrait Arch
       const archW = 330;
       const archH = 395;
       const archX = (W - archW) / 2;
@@ -1230,7 +1050,6 @@
       }
       ctx.restore();
 
-      // Double Arch Border Stroke
       ctx.save();
       ctx.beginPath();
       ctx.moveTo(archX, archY + archH);
@@ -1253,7 +1072,7 @@
       ctx.stroke();
       ctx.restore();
 
-      // 6. Metallic Crimson Gradient Couple Names ("सुशान्त र दीपिका") + Monogram
+      // Metallic Crimson Couple Names + Monogram
       const nameGrad = ctx.createLinearGradient(240, 660, 840, 725);
       nameGrad.addColorStop(0, "#5C0000");
       nameGrad.addColorStop(0.5, "#A61717");
@@ -1268,7 +1087,7 @@
       ctx.font = "700 24px 'Cinzel Decorative', 'Cormorant Garamond', serif";
       ctx.fillText("S  &  D", W / 2, 758);
 
-      // 7. Royal Personalized Recipient Scroll Plaque
+      // Personalized Recipient Plaque
       const boxX = 128;
       const boxY = 786;
       const boxW = W - 256;
@@ -1299,75 +1118,66 @@
       ctx.font = `700 ${recFontSize}px 'Noto Serif Devanagari', 'Cormorant Garamond', serif`;
       ctx.fillText(recipient, W / 2, boxY + 108);
 
-      // 8. Two Foil-Accented Date Cards (Wedding Day & Wedding Feast)
-      const cardY = 964;
-      const cardW = 396;
-      const cardH = 264;
-      const leftX = 128;
-      const rightX = W - 128 - cardW;
-      const w = cfg.dates.weddingDay;
-      const f = cfg.dates.feastDay;
+      // Centered Single Party Date & Party Palace Plaque (3 Magh)
+      const f = cfg.dates ? cfg.dates.feastDay : cfg.feastDay;
+      const v = cfg.feastVenue;
+      const pX = 148;
+      const pY = 964;
+      const pW = W - 296;
+      const pH = 264;
 
-      // Helper for each Date Card
-      function drawDateCard(cx, borderColor, ribbonBg, ribbonText, bsDate, gregDate, dayStr, timeStr, isGoldRibbon) {
-        ctx.save();
-        ctx.shadowColor = "rgba(43, 24, 24, 0.1)";
-        ctx.shadowBlur = 16;
-        ctx.shadowOffsetY = 6;
-        ctx.fillStyle = "#FFFDF9";
-        ctx.beginPath();
-        ctx.roundRect(cx, cardY, cardW, cardH, 20);
-        ctx.fill();
-        ctx.restore();
+      ctx.save();
+      ctx.shadowColor = "rgba(43, 24, 24, 0.1)";
+      ctx.shadowBlur = 16;
+      ctx.shadowOffsetY = 6;
+      ctx.fillStyle = "#FFFDF9";
+      ctx.beginPath();
+      ctx.roundRect(pX, pY, pW, pH, 22);
+      ctx.fill();
+      ctx.restore();
 
-        ctx.strokeStyle = borderColor;
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.roundRect(cx, cardY, cardW, cardH, 20);
-        ctx.stroke();
+      ctx.strokeStyle = "#8B0000";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(pX, pY, pW, pH, 22);
+      ctx.stroke();
 
-        // Top Ribbon Header
-        ctx.fillStyle = ribbonBg;
-        ctx.beginPath();
-        ctx.roundRect(cx, cardY, cardW, 52, [20, 20, 0, 0]);
-        ctx.fill();
+      ctx.fillStyle = "#8B0000";
+      ctx.beginPath();
+      ctx.roundRect(pX, pY, pW, 54, [22, 22, 0, 0]);
+      ctx.fill();
 
-        ctx.fillStyle = isGoldRibbon ? "#8B0000" : "#FFFDF9";
-        ctx.font = "700 22px 'Noto Serif Devanagari', sans-serif";
-        ctx.fillText(ribbonText, cx + cardW / 2, cardY + 34);
+      ctx.fillStyle = "#FFFDF9";
+      ctx.font = "700 24px 'Noto Serif Devanagari', sans-serif";
+      ctx.fillText(f.badge, W / 2, pY + 35);
 
-        ctx.fillStyle = "#2B1818";
-        ctx.font = "400 38px 'Yatra One', 'Noto Serif Devanagari', serif";
-        ctx.fillText(bsDate, cx + cardW / 2, cardY + 112);
+      ctx.fillStyle = "#2B1818";
+      ctx.font = "400 44px 'Yatra One', 'Noto Serif Devanagari', serif";
+      ctx.fillText(`${f.bikramSambat}  •  ${f.gregorianDate}`, W / 2, pY + 116);
 
-        ctx.fillStyle = "#8B0000";
-        ctx.font = "700 26px 'Cormorant Garamond', Georgia, serif";
-        ctx.fillText(gregDate, cx + cardW / 2, cardY + 156);
+      ctx.fillStyle = "#8B0000";
+      ctx.font = "600 24px 'Noto Serif Devanagari', sans-serif";
+      ctx.fillText(`${f.dayOfWeek}  •  ${f.time}`, W / 2, pY + 162);
 
-        ctx.fillStyle = "#543A3A";
-        ctx.font = "600 21px 'Noto Serif Devanagari', sans-serif";
-        ctx.fillText(dayStr, cx + cardW / 2, cardY + 196);
+      ctx.fillStyle = "#C59B27";
+      ctx.font = "400 30px 'Yatra One', 'Noto Serif Devanagari', serif";
+      ctx.fillText(v.name, W / 2, pY + 212);
 
-        ctx.fillStyle = "#C59B27";
-        ctx.font = "700 22px 'Noto Serif Devanagari', sans-serif";
-        ctx.fillText(timeStr, cx + cardW / 2, cardY + 236);
-      }
+      ctx.fillStyle = "#543A3A";
+      ctx.font = "500 20px 'Noto Serif Devanagari', sans-serif";
+      ctx.fillText(v.address, W / 2, pY + 244);
 
-      drawDateCard(leftX, "#8B0000", "#8B0000", "पहिलो दिन • शुभ विवाह", w.bikramSambat, w.gregorianDate, w.dayOfWeek, `लग्न: ${w.time}`, false);
-      drawDateCard(rightX, "#C59B27", "rgba(197, 155, 39, 0.22)", "दोस्रो दिन • विवाह भोज", f.bikramSambat, f.gregorianDate, f.dayOfWeek, f.time, true);
-
-      // 9. Stylish Sanskrit Wedding Blessing Quote & Family Crest Footer
-      drawHairlineDivider(W / 2, 1250, 290);
+      // Stylish Sanskrit Wedding Blessing Quote & Family Footer
+      drawHairlineDivider(W / 2, 1252, 290);
       ctx.save();
       ctx.fillStyle = "#C59B27";
-      ctx.translate(W / 2, 1250);
+      ctx.translate(W / 2, 1252);
       ctx.rotate(Math.PI / 4);
       ctx.fillRect(-5, -5, 10, 10);
       ctx.restore();
 
-      // Ornate Sanskrit Blessing Cartouche
       const qX = 148;
-      const qY = 1268;
+      const qY = 1270;
       const qW = W - 296;
       const qH = 82;
       ctx.save();
@@ -1379,7 +1189,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Side diamond accents on the quote frame
       ctx.fillStyle = "#8B0000";
       [qX, qX + qW].forEach((dx) => {
         ctx.save();
@@ -1430,7 +1239,7 @@
         try {
           await navigator.share({
             files: [currentFile],
-            title: `${cfg.couple.groomFirstNameEn} & ${cfg.couple.brideFirstNameEn} Wedding Invitation`,
+            title: `${cfg.couple.groomFirstNameEn} & ${cfg.couple.brideFirstNameEn} Party Invitation`,
           });
         } catch (_) {}
       });
@@ -1464,7 +1273,6 @@
             currentBlobUrl = URL.createObjectURL(blob);
             currentFile = new File([blob], fileName, { type: "image/jpeg" });
 
-            // Populate in-page iOS/Android friendly preview modal
             cardModalImg.src = currentBlobUrl;
             cardModalDl.href = currentBlobUrl;
             cardModalDl.download = fileName;
@@ -1480,7 +1288,6 @@
 
             cardModal.classList.remove("hidden");
 
-            // Auto-trigger Blob download on non-iOS browsers without opening broken data: tabs
             const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
               (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
             if (!isIOS) {
@@ -1513,28 +1320,23 @@
   }
 
   // --------------------------------------------------------------------------
-  // COPY VENUE ADDRESS & AMBIENT FLOATING PETALS
+  // 11. COPY PARTY ADDRESS & AMBIENT FALLING ROSE PETALS
   // --------------------------------------------------------------------------
-  function bindCopyAddress(btnId, venueObj) {
-    const btn = $(btnId);
-    if (!btn || !venueObj) return;
+  function initCopyAddress() {
+    const btn = $("copy-feast-address-btn");
+    if (!btn || !cfg.feastVenue) return;
     btn.addEventListener("click", async () => {
-      const fullAddr = `${venueObj.name}, ${venueObj.address}`;
+      const fullAddr = `${cfg.feastVenue.name}, ${cfg.feastVenue.address}`;
       try {
         await navigator.clipboard.writeText(fullAddr);
         btn.textContent = "कपी भयो ✓";
       } catch (_) {
-        btn.textContent = venueObj.address;
+        btn.textContent = cfg.feastVenue.address;
       }
       setTimeout(() => {
         btn.textContent = "ठेगाना कपी";
       }, 2200);
     });
-  }
-
-  function initCopyAddress() {
-    bindCopyAddress("copy-address-btn", cfg.venue);
-    bindCopyAddress("copy-feast-address-btn", cfg.feastVenue);
   }
 
   function initAmbientPetals() {
@@ -1550,10 +1352,10 @@
     window.addEventListener("resize", resize);
 
     const petalPalette = [
-      { base: "#9E1324", tip: "#C92A3E" }, // Deep bridal rose crimson
-      { base: "#B22222", tip: "#DF4E5A" }, // Velvet red rose petal
-      { base: "#8B0000", tip: "#B92B38" }, // Sindoor rose petal
-      { base: "#D4881C", tip: "#F2BC4B" }, // Marigold / Sayapatri petal
+      { base: "#9E1324", tip: "#C92A3E" },
+      { base: "#B22222", tip: "#DF4E5A" },
+      { base: "#8B0000", tip: "#B92B38" },
+      { base: "#D4881C", tip: "#F2BC4B" },
     ];
 
     const petals = Array.from({ length: 16 }, (_, i) => {
@@ -1582,7 +1384,6 @@
       grad.addColorStop(1, p.colorBase);
       ctx.fillStyle = grad;
 
-      // Sculpted curved rose-petal silhouette (notched heart-teardrop curve)
       ctx.beginPath();
       ctx.moveTo(0, s);
       ctx.bezierCurveTo(-s * 0.95, s * 0.35, -s * 0.9, -s * 0.7, -s * 0.18, -s * 0.85);
@@ -1629,7 +1430,6 @@
         ctx.globalAlpha = p.alpha;
         ctx.translate(p.x, p.y);
         ctx.rotate(p.rot);
-        // Gentle 3D tumble flutter
         ctx.scale(1, 0.55 + 0.45 * Math.cos(p.flutterPhase));
         if (p.isBlossom) {
           drawMiniBlossom(p);
@@ -1651,13 +1451,12 @@
     hydrateContent();
     initDoors();
     initScrollAndObservers();
-    initVenueMap();
+    initFeastVenueMap();
     initCopyAddress();
     initCalendarDownload();
     updateTimers();
     setInterval(updateTimers, 1000);
     initMemoryWall();
-    initQuiz();
     initPersonalizedDownload();
     initAmbientPetals();
   });
