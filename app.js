@@ -630,13 +630,49 @@
     const fileInput = $("memory-photo-input");
     const thumb = $("memory-preview-thumb");
     const fileLabel = $("memory-file-label");
+    const photoClearBtn = $("memory-photo-clear");
     const gallery = $("memory-gallery");
     const countEl = $("memory-count");
     const submitBtn = $("memory-submit-btn");
+    const tabShare = $("memory-tab-share");
+    const tabGallery = $("memory-tab-gallery");
+    const panelShare = $("memory-panel-share");
+    const panelGallery = $("memory-panel-gallery");
+    const jumpGalleryBtn = $("memory-jump-gallery");
+    const jumpShareBtn = $("memory-jump-share");
+    const toastEl = $("memory-toast");
 
     let pendingImageDataUrl = "";
     let cloudMemories = [];
     const hasCloudSync = Boolean(cfg.memoryWall.uploadWebhookUrl && cfg.memoryWall.uploadWebhookUrl.startsWith("http"));
+
+    function setActiveTab(tab) {
+      const isShare = tab === "share";
+      tabShare.classList.toggle("is-active", isShare);
+      tabGallery.classList.toggle("is-active", !isShare);
+      tabShare.setAttribute("aria-selected", String(isShare));
+      tabGallery.setAttribute("aria-selected", String(!isShare));
+
+      panelShare.classList.toggle("hidden", !isShare);
+      panelShare.classList.toggle("flex", isShare);
+      panelGallery.classList.toggle("hidden", isShare);
+      panelGallery.classList.toggle("flex", !isShare);
+    }
+
+    function clearSelectedPhoto() {
+      pendingImageDataUrl = "";
+      fileInput.value = "";
+      thumb.src = "";
+      thumb.classList.add("hidden");
+      if (photoClearBtn) photoClearBtn.classList.add("hidden");
+      fileLabel.textContent = "फोटो छान्नुहोस् (Optional Photo)";
+    }
+
+    tabShare.addEventListener("click", () => setActiveTab("share"));
+    tabGallery.addEventListener("click", () => setActiveTab("gallery"));
+    if (jumpGalleryBtn) jumpGalleryBtn.addEventListener("click", () => setActiveTab("gallery"));
+    if (jumpShareBtn) jumpShareBtn.addEventListener("click", () => setActiveTab("share"));
+    if (photoClearBtn) photoClearBtn.addEventListener("click", clearSelectedPhoto);
 
     function getMergedMemories() {
       const localList = loadMemories();
@@ -660,13 +696,22 @@
 
     function renderGallery() {
       const memories = getMergedMemories();
-      countEl.textContent = `${toNepaliDigits(memories.length)} सम्झना`;
+      countEl.textContent = toNepaliDigits(memories.length);
 
       if (memories.length === 0) {
         gallery.innerHTML = `
-          <div class="font-devanagari col-span-2 rounded-xl border border-dashed border-gold/45 bg-ivoryLight/80 py-4 text-center text-[11px] text-charcoal/70">
-            ${cfg.couple.groomFirstName} र ${cfg.couple.brideFirstName} का लागि पहिलो सम्झना फोटो वा शुभकामना सन्देश यहाँ राख्नुहोस्!
+          <div class="col-span-2 flex flex-col items-center justify-center rounded-2xl border border-goldBright/45 bg-ivoryLight/92 px-5 py-8 text-center shadow-lg">
+            <span class="flex h-11 w-11 items-center justify-center rounded-full border border-gold/60 bg-crimson/10 text-lg text-crimson">✦</span>
+            <p class="font-newari-title mt-2.5 text-base text-crimson">सजाइएका सम्झना र सन्देशहरू</p>
+            <p class="font-devanagari mt-1 max-w-[240px] text-[11px] leading-relaxed text-charcoal/80">
+              ${cfg.couple.groomFirstName} र ${cfg.couple.brideFirstName} का लागि पहिलो सम्झना फोटो वा शुभकामना सन्देश यहाँ राख्नुहोस्!
+            </p>
+            <button type="button" id="empty-share-cta" class="font-devanagari mt-3 rounded-full border border-goldBright bg-crimson px-5 py-2 text-[11px] font-semibold text-ivoryLight shadow transition hover:bg-crimsonBright">
+              पहिलो सम्झना पठाउनुहोस्
+            </button>
           </div>`;
+        const emptyCta = $("empty-share-cta");
+        if (emptyCta) emptyCta.addEventListener("click", () => setActiveTab("share"));
         return;
       }
 
@@ -678,32 +723,32 @@
                 type="button"
                 data-del-id="${m.id}"
                 title="हटाउनुहोस्"
-                class="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/65 text-[10px] text-white opacity-85 hover:bg-crimson"
+                class="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-black/65 text-[10px] text-white opacity-85 hover:bg-crimson"
               >×</button>`;
 
           if (m.image) {
             return `
-            <div class="polaroid-card group relative overflow-hidden rounded-xl border border-gold/65 bg-ivoryLight p-1.5 shadow-md">
-              <div data-open-id="${m.id}" class="relative h-24 w-full cursor-pointer overflow-hidden rounded-lg bg-ivory">
+            <div class="polaroid-card group relative overflow-hidden rounded-2xl border border-gold/70 bg-ivoryLight p-2 shadow-md">
+              <div data-open-id="${m.id}" class="relative h-28 w-full cursor-pointer overflow-hidden rounded-xl bg-ivory">
                 <img src="${m.image}" alt="${escapeHTML(m.caption || m.author)}" class="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
-                <span class="font-devanagari absolute left-1 top-1 rounded-full bg-crimson/90 px-2 py-0.5 text-[8.5px] font-bold text-ivoryLight">${escapeHTML(m.memoryWith)}</span>
+                <span class="font-devanagari absolute left-1.5 top-1.5 rounded-full bg-crimson/90 px-2 py-0.5 text-[8.5px] font-bold text-ivoryLight">${escapeHTML(m.memoryWith)}</span>
                 ${delBtn}
               </div>
-              ${m.caption ? `<p class="font-devanagari mt-1 truncate text-[10px] font-bold text-charcoal">${escapeHTML(m.caption)}</p>` : ""}
-              <p class="font-devanagari truncate text-[9px] font-medium text-gold">${escapeHTML(m.author)}</p>
+              ${m.caption ? `<p class="font-devanagari mt-1.5 truncate text-[10.5px] font-bold text-charcoal">${escapeHTML(m.caption)}</p>` : ""}
+              <p class="font-devanagari mt-0.5 truncate text-[9.5px] font-semibold text-crimson">— ${escapeHTML(m.author)}</p>
             </div>`;
           }
 
           return `
-          <div data-open-id="${m.id}" class="polaroid-card relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-xl border border-gold/75 bg-gradient-to-b from-ivoryLight to-ivory p-2.5 shadow-md">
+          <div data-open-id="${m.id}" class="polaroid-card relative flex min-h-[126px] cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-gold/75 bg-gradient-to-b from-ivoryLight to-ivory p-3 shadow-md">
             <div>
               <div class="flex items-center justify-between gap-1">
                 <span class="font-devanagari rounded-full bg-crimson/90 px-2 py-0.5 text-[8.5px] font-bold text-ivoryLight">${escapeHTML(m.memoryWith)}</span>
                 <span class="font-display text-lg leading-none text-gold">“</span>
               </div>
-              <p class="font-devanagari mt-1.5 line-clamp-3 text-[10.5px] leading-snug text-charcoal">${escapeHTML(m.caption)}</p>
+              <p class="font-devanagari mt-2 line-clamp-3 text-[11px] leading-snug text-charcoal">${escapeHTML(m.caption)}</p>
             </div>
-            <p class="font-devanagari mt-1.5 truncate border-t border-gold/25 pt-1 text-[9px] font-semibold text-crimson">— ${escapeHTML(m.author)}</p>
+            <p class="font-devanagari mt-2 truncate border-t border-gold/30 pt-1.5 text-[9.5px] font-semibold text-crimson">— ${escapeHTML(m.author)}</p>
             ${delBtn}
           </div>`;
         })
@@ -756,6 +801,7 @@
         pendingImageDataUrl = await compressImageFile(file);
         thumb.src = pendingImageDataUrl;
         thumb.classList.remove("hidden");
+        if (photoClearBtn) photoClearBtn.classList.remove("hidden");
         fileLabel.textContent = file.name.slice(0, 22);
       } catch (_) {
         fileLabel.textContent = "फोटो लोड भएन — अर्को छान्नुहोस्";
@@ -832,17 +878,20 @@
         saveMemories(list.slice(0, 18));
       }
 
-      pendingImageDataUrl = "";
       form.reset();
-      thumb.classList.add("hidden");
-      thumb.src = "";
-      fileLabel.textContent = uploadedToDrive
-        ? "सुरक्षित रूपमा साझा भयो ✓"
-        : "फोटो राख्नुहोस् (ऐच्छिक • Optional Photo)";
+      clearSelectedPhoto();
       submitBtn.disabled = false;
       submitBtn.textContent = "सम्झना / सन्देश पठाउनुहोस् • Share";
 
       renderGallery();
+      setActiveTab("gallery");
+      if (toastEl) {
+        toastEl.textContent = uploadedToDrive
+          ? "✓ धन्यवाद! तपाईंको सम्झना Google Drive मा सुरक्षित भयो।"
+          : "✓ धन्यवाद! तपाईंको सम्झना यहाँ सजाइयो।";
+        toastEl.classList.remove("hidden");
+        setTimeout(() => toastEl.classList.add("hidden"), 4500);
+      }
       launchConfetti();
     });
 

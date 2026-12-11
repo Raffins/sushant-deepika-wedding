@@ -403,80 +403,148 @@
           </div>
         </section>
 
-        <!-- PAGE 4: SHARE A MEMORY & MESSAGE -->
+        <!-- PAGE 4: SHARE A MEMORY & MESSAGE (AIRY TABBED COMPOSER + FULL GALLERY) -->
         <section id="sec-memory" class="snap-section bg-theme-diya" data-section="3" aria-label="अविस्मरणीय सम्झना">
           <div class="section-frame-dark">
-            <div class="pt-1 text-center reveal-up">
+            <div class="shrink-0 pt-0.5 text-center reveal-up">
               <p class="text-[9.5px] font-semibold uppercase tracking-[0.22em] text-goldBright">Share a Memory</p>
-              <h2 id="memory-heading" class="font-newari-title mt-0.5 text-lg text-ivoryLight">अविस्मरणीय सम्झना • फोटो वा सन्देश</h2>
-              <p id="memory-subtitle" class="font-devanagari mt-0.5 text-[10px] leading-snug text-ivoryLight/85"></p>
+              <h2 id="memory-heading" class="font-newari-title mt-0.5 text-xl text-ivoryLight">अविस्मरणीय सम्झना • फोटो वा सन्देश</h2>
+              <p id="memory-subtitle" class="font-devanagari mx-auto mt-0.5 max-w-[300px] text-[10.5px] leading-snug text-ivoryLight/85"></p>
             </div>
 
-            <form id="memory-form" class="reveal-up reveal-delay-1 mt-2 space-y-2 rounded-2xl border border-goldBright/60 bg-ivoryLight/95 p-3 text-charcoal shadow-xl">
-              <div class="grid grid-cols-3 gap-1.5">
-                <label class="cursor-pointer">
-                  <input type="radio" name="memoryWith" value="दुलहीसँग" class="peer sr-only" />
-                  <div class="font-devanagari rounded-lg border border-gold/50 bg-ivory py-1.5 text-center text-[10px] font-semibold text-charcoal transition peer-checked:border-crimson peer-checked:bg-crimson peer-checked:text-ivoryLight">
-                    दुलहीसँग
-                  </div>
-                </label>
-                <label class="cursor-pointer">
-                  <input type="radio" name="memoryWith" value="दुलहासँग" class="peer sr-only" />
-                  <div class="font-devanagari rounded-lg border border-gold/50 bg-ivory py-1.5 text-center text-[10px] font-semibold text-charcoal transition peer-checked:border-crimson peer-checked:bg-crimson peer-checked:text-ivoryLight">
-                    दुलहासँग
-                  </div>
-                </label>
-                <label class="cursor-pointer">
-                  <input type="radio" name="memoryWith" value="दुवैजनासँग" checked class="peer sr-only" />
-                  <div class="font-devanagari rounded-lg border border-gold/50 bg-ivory py-1.5 text-center text-[10px] font-semibold text-charcoal transition peer-checked:border-crimson peer-checked:bg-crimson peer-checked:text-ivoryLight">
-                    दुवैजनासँग
-                  </div>
-                </label>
-              </div>
-
-              <label for="memory-photo-input" class="flex cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-dashed border-gold bg-ivory px-3 py-2 transition hover:border-crimson hover:bg-crimson/[0.03]">
-                <img id="memory-preview-thumb" src="" alt="छनोट गरिएको फोटो" class="hidden h-11 w-11 rounded-lg border border-gold/60 object-cover" />
-                <div id="memory-drop-placeholder" class="flex items-center gap-2 text-crimson">
-                  <svg class="h-4 w-4 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
-                  </svg>
-                  <span id="memory-file-label" class="font-devanagari text-[10.5px] font-semibold">फोटो राख्नुहोस् (ऐच्छिक • Optional Photo)</span>
-                </div>
-                <input id="memory-photo-input" type="file" accept="image/*" class="sr-only" />
-              </label>
-
-              <input
-                id="memory-author"
-                type="text"
-                required
-                placeholder="तपाईंको शुभ नाम * (अनिवार्य • Required)"
-                class="font-devanagari w-full rounded-xl border border-gold/55 bg-ivory px-2.5 py-1.5 text-[11px] text-charcoal placeholder-charcoal/50 focus:border-crimson focus:outline-none"
-              />
-
-              <textarea
-                id="memory-caption"
-                rows="2"
-                placeholder="दुलाहा–दुलहीका लागि शुभकामना सन्देश वा सम्झनाको नोट (ऐच्छिक / Optional Message)..."
-                class="font-devanagari w-full resize-none rounded-xl border border-gold/55 bg-ivory px-2.5 py-1.5 text-[11px] leading-snug text-charcoal placeholder-charcoal/45 focus:border-crimson focus:outline-none"
-              ></textarea>
-
-              <p id="memory-error" class="font-devanagari hidden text-center text-[10px] font-semibold text-crimson"></p>
-
+            <!-- Clean Segmented Mode Switcher -->
+            <div class="reveal-up reveal-delay-1 shrink-0 grid grid-cols-2 gap-1.5 rounded-full border border-goldBright/45 bg-black/45 p-1 backdrop-blur-sm">
               <button
-                id="memory-submit-btn"
-                type="submit"
-                class="font-devanagari w-full rounded-full border border-goldBright bg-crimson py-2 text-[11px] font-semibold text-ivoryLight shadow transition hover:bg-crimsonBright active:scale-95"
+                id="memory-tab-share"
+                type="button"
+                aria-selected="true"
+                class="memory-tab-btn is-active font-devanagari flex items-center justify-center gap-1.5 rounded-full py-1.5 text-[11px] font-semibold transition"
               >
-                सम्झना / सन्देश पठाउनुहोस् • Share
+                <span>✎</span>
+                <span>साझा गर्नुहोस्</span>
               </button>
-            </form>
+              <button
+                id="memory-tab-gallery"
+                type="button"
+                aria-selected="false"
+                class="memory-tab-btn font-devanagari flex items-center justify-center gap-1.5 rounded-full py-1.5 text-[11px] font-semibold transition"
+              >
+                <span>सजाइएका सम्झना</span>
+                <span id="memory-count" class="rounded-full bg-goldBright/20 px-2 py-0.5 text-[9.5px] font-bold text-goldBright">०</span>
+              </button>
+            </div>
 
-            <div class="mt-2 flex-1 overflow-hidden flex flex-col">
-              <div class="font-devanagari mb-1 flex items-center justify-between text-[10.5px] font-bold text-goldBright">
-                <span>सजाइएका सम्झना र सन्देशहरू</span>
-                <span id="memory-count" class="text-ivoryLight">० सम्झना</span>
-              </div>
-              <div id="memory-gallery" class="grid flex-1 grid-cols-2 gap-2 overflow-y-auto pr-0.5 max-h-[146px]"></div>
+            <!-- Panel A: Spacious, Breathable Memory Composer -->
+            <div id="memory-panel-share" class="reveal-up reveal-delay-1 flex min-h-0 flex-1 flex-col justify-between">
+              <form id="memory-form" class="flex flex-1 flex-col justify-between rounded-2xl border border-goldBright/65 bg-ivoryLight/96 p-4 text-charcoal shadow-2xl">
+                <div class="space-y-3">
+                  <!-- Tag With Bride / Groom / Both -->
+                  <div>
+                    <p class="font-devanagari mb-1.5 text-[10px] font-bold uppercase tracking-wider text-crimson/85">यो सम्झना कोसँग जोडिएको छ?</p>
+                    <div class="grid grid-cols-3 gap-2">
+                      <label class="cursor-pointer">
+                        <input type="radio" name="memoryWith" value="दुलहीसँग" class="peer sr-only" />
+                        <div class="font-devanagari rounded-xl border border-gold/50 bg-ivory py-2 text-center text-[10.5px] font-semibold text-charcoal transition peer-checked:border-crimson peer-checked:bg-crimson peer-checked:text-ivoryLight peer-checked:shadow-sm">
+                          दुलहीसँग
+                        </div>
+                      </label>
+                      <label class="cursor-pointer">
+                        <input type="radio" name="memoryWith" value="दुलहासँग" class="peer sr-only" />
+                        <div class="font-devanagari rounded-xl border border-gold/50 bg-ivory py-2 text-center text-[10.5px] font-semibold text-charcoal transition peer-checked:border-crimson peer-checked:bg-crimson peer-checked:text-ivoryLight peer-checked:shadow-sm">
+                          दुलहासँग
+                        </div>
+                      </label>
+                      <label class="cursor-pointer">
+                        <input type="radio" name="memoryWith" value="दुवैजनासँग" checked class="peer sr-only" />
+                        <div class="font-devanagari rounded-xl border border-gold/50 bg-ivory py-2 text-center text-[10.5px] font-semibold text-charcoal transition peer-checked:border-crimson peer-checked:bg-crimson peer-checked:text-ivoryLight peer-checked:shadow-sm">
+                          दुवैजनासँग
+                        </div>
+                      </label>
+                    </div>
+                  </div>
+
+                  <!-- Mandatory Name -->
+                  <div>
+                    <label for="memory-author" class="font-devanagari mb-1 block text-[10.5px] font-bold text-charcoal">
+                      तपाईंको शुभ नाम <span class="text-crimson">*</span>
+                    </label>
+                    <input
+                      id="memory-author"
+                      type="text"
+                      required
+                      placeholder="नाम लेख्नुहोस् (अनिवार्य • Required)"
+                      class="font-devanagari w-full rounded-xl border border-gold/60 bg-ivory px-3 py-2.5 text-xs text-charcoal placeholder-charcoal/45 focus:border-crimson focus:outline-none focus:ring-1 focus:ring-crimson/30"
+                    />
+                  </div>
+
+                  <!-- Optional Photo Upload Tile -->
+                  <div>
+                    <div class="mb-1 flex items-center justify-between">
+                      <span class="font-devanagari text-[10.5px] font-bold text-charcoal">अविस्मरणीय तस्बिर <span class="font-normal text-charcoal/60">(ऐच्छिक)</span></span>
+                      <button id="memory-photo-clear" type="button" class="hidden font-devanagari text-[10px] font-semibold text-crimson underline">फोटो हटाउनुहोस्</button>
+                    </div>
+                    <label for="memory-photo-input" class="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-gold/80 bg-ivory/90 px-3 py-2.5 transition hover:border-crimson hover:bg-crimson/[0.04]">
+                      <img id="memory-preview-thumb" src="" alt="छनोट गरिएको फोटो" class="hidden h-12 w-12 shrink-0 rounded-lg border border-gold/70 object-cover shadow-sm" />
+                      <div id="memory-drop-placeholder" class="flex items-center gap-2.5 text-crimson">
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-crimson/10 text-crimson">
+                          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                          </svg>
+                        </span>
+                        <div class="text-left">
+                          <span id="memory-file-label" class="font-devanagari block text-[11px] font-semibold text-crimson">फोटो छान्नुहोस् (Optional Photo)</span>
+                          <span class="font-devanagari block text-[9.5px] text-charcoal/60">दुलाहा वा दुलहीसँगको रमाइलो पल</span>
+                        </div>
+                      </div>
+                      <input id="memory-photo-input" type="file" accept="image/*" class="sr-only" />
+                    </label>
+                  </div>
+
+                  <!-- Optional Message -->
+                  <div>
+                    <label for="memory-caption" class="font-devanagari mb-1 block text-[10.5px] font-bold text-charcoal">
+                      शुभकामना सन्देश वा नोट <span class="font-normal text-charcoal/60">(ऐच्छिक)</span>
+                    </label>
+                    <textarea
+                      id="memory-caption"
+                      rows="3"
+                      placeholder="सुशान्त र दीपिकाको नयाँ जीवनका लागि मीठो सन्देश वा रमाइलो सम्झना लेख्नुहोस्..."
+                      class="font-devanagari w-full resize-none rounded-xl border border-gold/60 bg-ivory px-3 py-2 text-xs leading-relaxed text-charcoal placeholder-charcoal/45 focus:border-crimson focus:outline-none focus:ring-1 focus:ring-crimson/30"
+                    ></textarea>
+                  </div>
+                </div>
+
+                <div class="mt-3 space-y-1.5">
+                  <p id="memory-error" class="font-devanagari hidden text-center text-[10.5px] font-semibold text-crimson"></p>
+                  <button
+                    id="memory-submit-btn"
+                    type="submit"
+                    class="font-devanagari w-full rounded-full border border-goldBright bg-crimson py-2.5 text-xs font-semibold text-ivoryLight shadow-md transition hover:bg-crimsonBright active:scale-95"
+                  >
+                    सम्झना / सन्देश पठाउनुहोस् • Share
+                  </button>
+                  <button
+                    id="memory-jump-gallery"
+                    type="button"
+                    class="font-devanagari block w-full pt-0.5 text-center text-[10.5px] font-semibold text-crimson/85 underline decoration-gold/70 underline-offset-2 hover:text-crimson"
+                  >
+                    अरुले पठाएका सम्झना र सन्देश हेर्नुहोस् →
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Panel B: Spacious Full-Height Memories & Wishes Gallery -->
+            <div id="memory-panel-gallery" class="hidden min-h-0 flex-1 flex-col gap-2">
+              <p id="memory-toast" class="font-devanagari hidden shrink-0 rounded-xl border border-goldBright/70 bg-ivoryLight/95 px-3 py-2 text-center text-[11px] font-bold text-crimson shadow"></p>
+              <div id="memory-gallery" class="grid min-h-0 flex-1 auto-rows-max grid-cols-2 gap-2.5 overflow-y-auto pr-0.5"></div>
+              <button
+                id="memory-jump-share"
+                type="button"
+                class="font-devanagari shrink-0 rounded-full border border-goldBright/75 bg-black/45 py-2 text-[11px] font-semibold text-goldBright backdrop-blur-sm transition hover:bg-crimson hover:text-ivoryLight"
+              >
+                + अर्को फोटो वा शुभकामना थप्नुहोस्
+              </button>
             </div>
           </div>
         </section>
